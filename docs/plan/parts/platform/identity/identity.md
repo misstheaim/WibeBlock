@@ -11,7 +11,9 @@ A self-hosted OpenID Connect provider (D-07): sign-up, login, external logins, a
 - ASP.NET Core Identity for the user store + **OpenIddict** as the authorization server; flows: Authorization Code + PKCE for the platform app's server as a confidential client (BFF, D-26, D-34) and later for the mobile app, Client Credentials (service-to-service, when needed), rotating refresh tokens.
 - External logins: **GitHub first** (skeleton), Google later; account linking only after the user proves ownership of the existing account.
 - **Razor Pages** for login, sign-up, consent, reset and account security, styled with the `@wibeblock/ui` stylesheet (P-17) so they look like the app. Login UI never lives in the React app: the OIDC flow redirects to Identity's pages (D-34).
-- Claims: `sub`, `email`, `email_verified`, `name`, `picture`; roles later; plan from Billing later (P-09). Other services validate JWTs with the JWKS endpoint. OpenIddict encrypts access tokens by default; turning it off for the API audience, or using OpenIddict validation in the services, is decided in P-03 US-6.
+- Claims: `sub`, `email`, `email_verified`, `name`, `picture`; roles later; plan from Billing later (P-09). Access tokens are **signed JWTs without encryption** and carry the profile claims, so other services validate them with standard JWT validation through the JWKS endpoint and the Core API builds profiles from them (D-43).
+- **Reached directly** by the browser and the platform app's server at one issuer URL set in configuration; not behind the Gateway (D-43). Brute-force protection (lockout, rate limits on login and token) lives here. In the cloud, the cluster's ingress is the public entry point.
+- Its own `identity` database and its own migration worker, which also seeds the OpenIddict clients (the platform app, and a development-only client for the Scalar explorer) (D-43).
 - Email through Mailpit locally.
 - The admin gRPC lookup from the first plan is dropped until a service needs it.
 - There is no mock login server: the platform app's sign-in (P-18) is built after Identity, directly against it (D-39).

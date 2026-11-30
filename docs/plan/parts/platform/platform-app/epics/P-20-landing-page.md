@@ -1,6 +1,6 @@
 # P-20 — Landing page (Astro)
 
-> Part: Platform · Phase: 4 · Stages: later · Depends on: P-17, P-08 (P-09 for pricing) · Status: draft
+> Part: Platform · Phase: unscheduled (D-43) · Stages: later · Depends on: P-17, P-08 (P-09 for pricing) · Status: draft
 
 ## Goal
 Visitors find a simple public page that says what WibeBlock is and one button that takes them into the product: signed-in users land on their dashboard, everyone else on the sign-in page. It is a static **Astro** site (`apps/website`, D-19) that looks like the platform app. Later it grows docs and pricing pages.

@@ -21,7 +21,8 @@ The product's server-side logic in one deployable with hard module boundaries: A
 ## Design notes
 
 - The Core API skeleton and module template come from P-01; Accounts is the first module (Phase 0), Projects the second (Phase 2).
-- Vertical slices inside modules (minimal APIs + handlers); one `DbContext` per module; migrations per module.
+- One project per module (D-43), vertical slices inside (minimal APIs + handlers); one `DbContext` per module and one schema per module in the `coreapi` database; migrations per module, applied by the Core API's migration worker.
+- Accounts profiles are created and refreshed from the access token's claims (`sub`, `email`, `name`, `picture`), with no call to Identity (D-43).
 - Outbox table per module; dispatcher in-process until L-01 swaps in the message bus. Published rows are kept as an event log for replay.
 - Optimistic concurrency on project documents (`version` column); Connected mode reconciles conflicts in the Studio.
 

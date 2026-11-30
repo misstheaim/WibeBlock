@@ -6,7 +6,7 @@
 <!--
   WibeBlock plan map. Source of truth is docs/plan/*.md; this page visualises it.
   To update: edit the DATA blocks in the script at the bottom (architecture boundaries/modules/links/flows, parts,
-  features, epics, status), then republish the artifact to the same URL (link recorded in docs/plan/00-master.md).
+  features, epics, status; FE_VIEWS for the Frontend section, whose node states track what is built), then republish the artifact to the same URL (link recorded in docs/plan/00-master.md).
   Architecture coordinates use a 1200 x 1115 grid; links are lists of points with right-angle segments.
 -->
 <style>
@@ -450,6 +450,14 @@ header h1 span { color: var(--red); }
 #fe-svg text { font-family: var(--text); }
 .fe-zone rect { fill: color-mix(in srgb, var(--lime) 6%, transparent); stroke: var(--lime-ink); stroke-dasharray: 6 5; stroke-width: 1.4; }
 .fe-zone text { fill: var(--lime-ink); font-family: var(--mono) !important; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.fe-zone.k-app rect { fill: color-mix(in srgb, var(--red) 4%, transparent); stroke: var(--red); }
+.fe-zone.k-app text { fill: var(--red); }
+.fe-zone.k-server rect { fill: color-mix(in srgb, var(--brown) 5%, transparent); stroke: var(--brown); }
+.fe-zone.k-server text { fill: var(--brown); }
+.fe-zone.k-backend rect { fill: color-mix(in srgb, var(--muted) 5%, transparent); stroke: var(--muted); stroke-dasharray: 2 4; }
+.fe-zone.k-backend text { fill: var(--muted); }
+.m.fe-off { opacity: .34; }
+.m.fe-off .box { stroke-dasharray: 5 4; stroke: var(--muted); }
 
 @media (max-width: 860px) {
   .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -461,7 +469,7 @@ header h1 span { color: var(--red); }
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">Development plan · v1.2 · 2026-11-28</div>
+    <div class="eyebrow">Development plan · v1.5 · 2026-12-01</div>
     <h1>Wibe<span>Block</span> plan map</h1>
     <p class="lead">You lay out the frames and the AI fills the bodies. Compact then exports a project you own. This map shows how the system is built, the order of work, and every epic in the plan with its dependencies. The plan is a direction, and it changes as development goes on.</p>
     <div class="meta" id="counts"></div>
@@ -686,13 +694,20 @@ header h1 span { color: var(--red); }
       <li><div><b>Generated block</b><p>Takes its new style inside and keeps its border; Accept or Discard the proposal. The inspector shows only with a selection.</p></div></li>
       <li><div><b>Shuffle and frames</b><p>Shuffle makes a new starter layout; Frames hides borders and buttons to judge the clean result.</p></div></li>
     </ul>
+  </section>
 
-    <h3 class="sub-h">Frontend structure</h3>
-    <p class="lead">The general shape of the frontend, not the final architecture. Hosts render the Studio package and pass it adapters; workspaces share three kinds of state; adapters are the only way out to a backend. Click a box to see its job, its libraries and its epics.</p>
+  <section aria-labelledby="h-fe" id="frontend-section">
+    <div class="eyebrow">Apps and packages · updated 2026-12-01</div>
+    <h2 id="h-fe">Frontend</h2>
+    <p class="lead">How the frontend is put together today and where it is going. The <b>Platform app</b> view shows the React Router app that exists now: its routes, the code that only runs on the server, the mocks it runs against and the backend it will call. The <b>Studio</b> view shows the editor package, its hosts, workspaces, state and adapters. Show what is built now, everything up to the end of Phase 0, or the full plan; a dot on each box gives its state. Click a box to see what exists and what comes next.</p>
+    <div class="controls">
+      <div class="ctl-row" id="fe-view"><span class="eyebrow">View</span></div>
+      <div class="ctl-row" id="fe-show"><span class="eyebrow">Show</span></div>
+    </div>
     <div class="arch-layout">
       <div class="arch-scroll">
-        <svg id="fe-svg" viewBox="0 0 1000 664" role="img" aria-label="Frontend structure: hosts, the Studio package, workspaces, state stores, adapters, backends and shared packages"></svg>
-        <div class="kinds" style="min-width:820px"><span><svg width="26" height="8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" class="edge hot p-local" style="opacity:1"/></svg>in the same page or process</span><span><svg width="26" height="8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" class="edge hot p-http" style="opacity:1"/></svg>over the network</span><span>colour band: blue = Studio, red = platform, brown = state, lime = shared package</span></div>
+        <svg id="fe-svg" viewBox="0 0 1000 692" role="img" aria-label="Frontend structure"></svg>
+        <div class="kinds" id="fe-kinds" style="min-width:820px"></div>
       </div>
       <aside class="arch-detail" id="fe-detail" aria-live="polite"></aside>
     </div>
@@ -736,7 +751,7 @@ header h1 span { color: var(--red); }
 
   <section aria-labelledby="h-next">
     <h2 id="h-next">Next</h2>
-    <div class="next">Work starts with the <b>platform skeleton</b> (Phase 0, D-33): in progress. Done: <b>P-17</b> US-1 to US-4 (UI package, palette, form controls, overlays), <b>P-08</b> US-1 to US-4 and US-6 (skeleton, layout, editor route, MSW mocks with the API client, loading and errors), <b>P-19</b> US-1 and US-2 (profile page, display name). Next: <b>P-19</b> US-4 (account page), then the backend skeleton (<b>P-01</b>, <b>P-03</b>, <b>P-02</b>), then <b>P-18</b> sign-in directly against Identity (D-39), then <b>P-19</b> US-5 and US-6. Last in Phase 0: the light/dark switch (<b>P-08</b> US-5), the mode in the profile (<b>P-19</b> US-3) and Storybook (<b>P-17</b> US-5) (D-40). Platform pages stay on plain loaders (D-42), and the platform frontend's conventions are the reference for generated projects (D-41). The landing page (<b>P-20</b>) moved to Phase 4. The Studio part is planned and <span class="status ready">ready</span>, starting with S-01 / US-1 after the skeleton. The rest of the platform (P-04 onwards) is planned in a later <code>/plan-part</code> session, after the Studio alpha.</div>
+    <div class="next">Work starts with the <b>platform skeleton</b> (Phase 0, D-33): in progress. Done: <b>P-17</b> US-1 to US-4 (UI package, palette, form controls, overlays), <b>P-08</b> US-1 to US-4 and US-6 (skeleton, layout, editor route, MSW mocks with the API client, loading and errors), <b>P-19</b> US-1 and US-2 (profile page, display name). In progress: <b>P-19</b> US-4 (account page). Next, the backend skeleton (D-43), planned and <span class="status ready">ready</span>: <b>P-01</b> (Aspire AppHost, Core API, Postgres, Scalar; start with US-1), <b>P-03</b> (Identity, reached directly), <b>P-02</b> (Gateway, APIs only), then <b>P-19</b> US-5 (Accounts module), <b>P-18</b> (sign-in against Identity, Redis sessions, GitHub) and <b>P-19</b> US-6 (the real API by default, mocks kept as a frontend mode). Phase 0 is done when <code>aspire run</code> starts everything and a user signs in and edits their profile end to end. Last in Phase 0: the light/dark switch (<b>P-08</b> US-5), the mode in the profile (<b>P-19</b> US-3) and Storybook (<b>P-17</b> US-5) (D-40). Platform pages stay on plain loaders (D-42), and the platform frontend's conventions are the reference for generated projects (D-41). The landing page (<b>P-20</b>) is unscheduled. The Studio part is planned and ready, starting with S-01 / US-1 after the skeleton. The rest of the platform (P-04 onwards) is planned in a later <code>/plan-part</code> session, after the Studio alpha.</div>
   </section>
 </div>
 
@@ -762,12 +777,12 @@ const NOTES = [
 // subs: clickable inner modules { id, name, phase, about, epics, links: ids of the parent's links this module uses }.
 const MODULES = [
   { id: "platformapp", name: "Platform app", tech: "apps/platform · React Router v8", b: [60, 44, 250, 70], kind: "ours", color: "red", phase: 0, views: "platform", zone: "Browser",
-    about: "The platform's web app (D-19, D-26, D-34, D-36): React Router v8 in framework mode with server rendering, styled with the shared UI kit (packages/ui, light and dark modes). Its Node server is the backend-for-frontend: it runs the OIDC login as a confidential client, keeps the tokens in a server-side session (Redis) and gives the browser only an httpOnly cookie; loaders call the Gateway with the token, and browser calls go through its /api/* forwarding route. Phase 0: top bar, dashboard placeholder, profile and account pages, and a Studio stub on the editor route, built first against MSW mocks with a fixed mock user (D-33); sign-in comes after Identity (D-39). Phase 3: the real Studio with platform adapters (P-16). Aspire runs it locally, a container in the cluster in Cloud.", epics: ["P-17", "P-08", "P-18", "P-19", "P-16", "P-14"] },
+    about: "The platform's web app (D-19, D-26, D-34, D-36): React Router v8 in framework mode with server rendering, styled with the shared UI kit (packages/ui, light and dark modes). Its Node server is the backend-for-frontend: it signs in against Identity directly with openid-client as a confidential client, keeps the tokens in a server-side session in Redis and gives the browser only an httpOnly cookie; loaders call the Gateway with the token, and browser calls go through its /api/* forwarding route. Built so far against MSW mocks: top bar, dashboard placeholder, profile page and a Studio stub on the editor route. After the backend skeleton it uses the real API by default and keeps the mocks as a frontend mode with real sign-in (D-43). Phase 3: the real Studio with platform adapters (P-16). The Aspire AppHost runs it locally, a container in the cluster in Cloud. See the Frontend section for its structure.", epics: ["P-17", "P-08", "P-18", "P-19", "P-16", "P-14"] },
   { id: "studio", name: "Studio", tech: "packages/studio · React · Vite", b: [340, 44, 320, 76], big: true, kind: "ours", color: "blue", phase: 1, views: "both", zone: "Browser",
     extra: "design · logic · theme · knowledge · preview",
-    about: "The editor: design canvas with viewports, zoom, block frames and random starter layouts, Structure and Files panel, schema-driven inspector, logic canvas, theme studio, knowledge base, run preview, history, Compact. Every AI change is a proposal to accept or discard. A React package (packages/studio) with no login or account code: each host app renders it and passes its adapters (storage, ai, export, preview, realtime) and slots (D-19). See the Studio chapter below for the interface and the frontend structure.", epics: ["S-02", "S-03", "S-31", "S-18", "S-32", "S-19", "S-15", "S-04", "S-05", "S-21", "S-25", "S-06", "S-14"] },
-  { id: "static", name: "Landing page", tech: "apps/website · Astro", b: [700, 24, 190, 62], kind: "ours", color: "red", phase: 0, views: "platform", zone: "Static site · Static Web Apps in Cloud",
-    about: "A one-page static Astro site that explains WibeBlock; its buttons link to the platform app, never to Identity directly, because a login must start at the client (D-34). Docs and pricing pages come later. Hosted on the free tier of Azure Static Web Apps in Cloud mode.", epics: ["P-20", "P-13"] },
+    about: "The editor: design canvas with viewports, zoom, block frames and random starter layouts, Structure and Files panel, schema-driven inspector, logic canvas, theme studio, knowledge base, run preview, history, Compact. Every AI change is a proposal to accept or discard. A React package (packages/studio) with no login or account code: each host app renders it and passes its adapters (storage, ai, export, preview, realtime) and slots (D-19). See the Studio chapter below for the interface, and the Frontend section for its structure.", epics: ["S-02", "S-03", "S-31", "S-18", "S-32", "S-19", "S-15", "S-04", "S-05", "S-21", "S-25", "S-06", "S-14"] },
+  { id: "static", name: "Landing page", tech: "apps/website · Astro", b: [700, 24, 190, 62], kind: "ours", color: "red", phase: 8, views: "platform", zone: "Static site · Static Web Apps in Cloud",
+    about: "A one-page static Astro site that explains WibeBlock; its buttons link to the platform app, never to Identity directly, because a login must start at the client (D-34). Docs and pricing pages come later. Hosted on the free tier of Azure Static Web Apps in Cloud mode. Unscheduled: kept in the plan without a phase (D-43).", epics: ["P-20", "P-13"] },
   { id: "claude", name: "Claude Code", tech: "your CLI · your subscription", b: [430, 196, 240, 64], kind: "external", color: "lime", phase: 3, views: "local", zone: "Your computer",
     about: "Runs inside the project folder on your own subscription. It connects to the Runner's MCP server and edits blocks through WibeBlock tools; the Studio shows the changes live. WibeBlock never holds your Claude credentials.", epics: ["S-10"] },
   { id: "vscode", name: "VS Code extension", tech: "VS Code API · TS", b: [690, 196, 190, 64], kind: "ours", color: "blue", phase: 7, views: "local", zone: "Your computer",
@@ -781,14 +796,14 @@ const MODULES = [
     about: "Source of truth in Local mode: the universal layer (pages, blocks, themes, knowledge notes) plus targets/react/ with the logic graphs (D-21), history and the AI log. Also holds the generated project in out/<target>/ and the Claude Code config (.mcp.json, .claude/skills).", epics: ["S-01", "S-15", "S-21"] },
   { id: "mobileapp", name: "Companion app", tech: "Expo · React Native", b: [960, 280, 200, 66], kind: "ours", color: "lime", phase: 7, views: "both", zone: "Phone",
     about: "Scan a QR code in the Studio to open the live preview on a phone: over the local network in Local mode, through the platform tunnel in Connected and Cloud. Later it also receives notifications for platform jobs.", epics: ["M-02"] },
-  { id: "gateway", name: "Gateway", tech: "YARP · .NET 10 · JWT · rate limits · not the BFF", b: [40, 550, 720, 50], kind: "ours", color: "red", phase: 0, views: "platform", zone: "Kubernetes · edge",
-    about: "The single entry point for API traffic from the platform app's server (D-34): routes requests to services through service discovery, validates JWTs with Identity's public keys, applies per-user rate limits with 429 responses, and later proxies SignalR WebSockets with limits shared in Redis. A plain gateway: no sessions, no cookies, no CORS, and the login pages are not routed through it.", epics: ["P-02"] },
-  { id: "identity", name: "Identity", tech: "OpenIddict · Razor Pages", b: [40, 635, 150, 70], kind: "ours", color: "red", phase: 0, views: "platform", zone: "Kubernetes · services",
-    about: "OpenID Connect provider for authentication only (D-34): Razor Pages for sign-up with email confirmation, sign-in, password reset and account security, styled with the shared UI kit; GitHub login with safe account linking (Google later). Issues the tokens the platform app keeps and the JWTs every service validates. Profiles live in the Core API, not here. The platform app's sign-in is built after it, directly against it (D-39).", epics: ["P-03"] },
+  { id: "gateway", name: "Gateway", tech: "YARP · .NET 10 · JWT · rate limits · APIs only", b: [40, 550, 720, 50], kind: "ours", color: "red", phase: 0, views: "platform", zone: "Kubernetes · edge",
+    about: "The single entry point for API traffic from the platform app's server (D-34): routes from configuration with paths unchanged, so each Core API module owns its prefix (/accounts first); validates JWTs with Identity's public keys; per-user rate limits in memory with 429 responses; request telemetry. Later it proxies SignalR WebSockets with limits shared in Redis. APIs only (D-43): Identity is reached directly, and the Gateway has no sessions, cookies or CORS. Kept for learning, and so that splitting services out of the Core API (L-06) stays invisible to the frontend.", epics: ["P-02"] },
+  { id: "identity", name: "Identity", tech: "OpenIddict · signed JWTs", b: [40, 635, 150, 70], kind: "ours", color: "red", phase: 0, views: "platform", zone: "Kubernetes · services",
+    about: "OpenID Connect provider for authentication only (D-34): Razor Pages for sign-up with email confirmation (Mailpit locally), sign-in, password reset and account security, styled with the shared UI kit; GitHub login with safe account linking (Google later). Reached directly by the browser and the platform app's server at one issuer URL, not through the Gateway; lockout and rate limits on login and token live here (D-43). Issues signed JWTs, not encrypted, that carry the profile claims; every service validates them through the JWKS. Its own identity database and a migration worker that seeds the OpenIddict clients, including a development client for Scalar's Authorize button. Profiles live in the Core API. The platform app's sign-in is built after it, directly against it (D-39).", epics: ["P-03"] },
   { id: "core", name: "Core API", tech: ".NET 10 · modular monolith · outbox", b: [240, 635, 380, 190], big: true, kind: "ours", color: "red", phase: 0, views: "platform", zone: "Kubernetes · services",
     subs: [
-      { id: "accounts", name: "Accounts", phase: 0, epics: ["P-19"], links: ["gateway-core", "core-postgres"],
-        about: "User profiles keyed by the token's subject (sub): display name, avatar from GitHub or initials, and preferences such as light or dark mode. Created on first use; the first module, used as the template for the others." },
+      { id: "accounts", name: "Accounts", phase: 0, epics: ["P-19"], links: ["gateway-core", "core-identity", "core-postgres"],
+        about: "User profiles keyed by the token's subject (sub): display name, avatar from GitHub or initials, and preferences such as light or dark mode. Created on first use and refreshed from the access token's claims (email, name, picture), with no call to Identity (D-43). The first module, used as the template for the others." },
       { id: "projects", name: "Projects", phase: 2, epics: ["P-04"], links: ["gateway-core", "core-postgres", "core-blob", "core-bus"],
         about: "Projects as JSONB documents with schema validation, versions and assets, plus upload and download between Local and Connected mode. Publishes project events." },
       { id: "realtime", name: "Realtime · SignalR", phase: 3, epics: ["P-06"], links: ["gateway-core", "core-aigen", "core-redis"],
@@ -802,15 +817,15 @@ const MODULES = [
       { id: "notifications", name: "Notifications", phase: 4, epics: ["P-12"], links: ["core-bus"],
         about: "In-app notification centre and email (Mailpit locally), driven by events such as export ready, quota nearly used or billing changes. Later it pushes to the companion app." }
     ],
-    about: "Product logic in modules with hard boundaries, each with its own schema: Accounts (Phase 0), Projects, Realtime (SignalR hub), Billing, Metering, Prompt Library, Notifications. Writes integration events to an outbox. Billing and Metering are extracted into their own service later (L-06). Click a module inside it to see its own job and links.", epics: ["P-01", "P-19", "P-04", "P-06", "P-09", "P-10", "P-11", "P-12", "L-06"] },
+    about: "Product logic in modules with hard boundaries, one project per module (D-43), each with its own schema in the coreapi database: Accounts (Phase 0), Projects, Realtime (SignalR hub), Billing, Metering, Prompt Library, Notifications. OpenAPI with Scalar as the dev explorer; its own migration worker applies the migrations before it starts. It validates the JWT again behind the Gateway. Writes integration events to an outbox. Billing and Metering are extracted into their own service later (L-06). Click a module inside it to see its own job and links.", epics: ["P-01", "P-19", "P-04", "P-06", "P-09", "P-10", "P-11", "P-12", "L-06"] },
   { id: "aigen", name: "AI Generation", tech: ".NET · Anthropic SDK", b: [650, 635, 230, 80], kind: "ours", color: "red", phase: 3, views: "platform", zone: "Kubernetes · services",
     about: "Builds prompts from the prompt library, calls Claude, streams tokens back and reports usage. A fake provider simulates latency for tests, load tests and chaos experiments.", epics: ["P-05", "L-04"] },
   { id: "export", name: "Export", tech: "Node · packages/core", b: [650, 740, 230, 80], kind: "ours", color: "red", phase: 3, views: "platform", zone: "Kubernetes · services",
     about: "Runs the same codegen as the Runner, on the server, and delivers the result as a zip download or a new GitHub repository.", epics: ["P-07"] },
   { id: "postgres", name: "PostgreSQL", tech: "EF Core · JSONB", b: [40, 900, 210, 70], kind: "store", color: "brown", phase: 0, views: "platform", zone: "Kubernetes · data",
-    about: "Store of record: Identity's users and logins, profiles, projects as JSONB documents (same schema as the Local JSON), versions, billing, metering and outbox tables. Each module has its own schema and migrations.", epics: ["P-01", "P-03", "P-19", "P-04"] },
+    about: "Store of record, one database per service (D-43): identity for Identity's users, logins and OpenIddict data; coreapi with one schema per module (profiles, projects as JSONB documents with the same schema as the Local JSON, versions, billing, metering, outbox). Each service's migration worker applies its migrations before the service starts. One Postgres server locally.", epics: ["P-01", "P-03", "P-19", "P-04"] },
   { id: "redis", name: "Redis", tech: "sessions · cache · backplane", b: [270, 900, 150, 70], kind: "store", color: "brown", phase: 0, views: "platform", zone: "Kubernetes · data",
-    about: "The platform app's server-side sessions (Phase 0), then cache, shared rate-limit counters, the SignalR backplane (so several Core API instances can push to the same user) and distributed locks.", epics: ["P-01", "P-18", "P-02", "P-06"] },
+    about: "The platform app's server-side sessions, from the first sign-in story (P-18, Phase 0); then cache, shared rate-limit counters, the SignalR backplane (so several Core API instances can push to the same user) and distributed locks.", epics: ["P-18", "P-02", "P-06"] },
   { id: "bus", name: "Message bus", tech: "RabbitMQ · Service Bus", b: [450, 900, 190, 70], kind: "store", color: "brown", phase: 5, views: "platform", zone: "Kubernetes · data",
     about: "Asynchronous backbone (D-15): RabbitMQ locally and in the cluster, Azure Service Bus in Cloud, behind one abstraction. Generation, usage, project, billing and export events fan out to Metering, Notifications and the Design Graph; work queues carry background jobs. Before Phase 5 an in-process dispatcher does this job.", epics: ["L-01"] },
   { id: "kafka", name: "Kafka", tech: "Redpanda / Strimzi", b: [150, 1015, 200, 64], kind: "store", color: "brown", phase: 7, views: "platform", zone: "Kubernetes · data",
@@ -856,17 +871,18 @@ const LINKS = [
   { id: "vscode-folder", from: "vscode", to: "folder", proto: "local", label: "workspace FS", desc: "The extension reads and writes the project through VS Code's file system API.", p: [[820, 260], [820, 346]] },
   { id: "mobile-vite", from: "mobileapp", to: "vite", proto: "http", label: "HTTP over LAN", desc: "Local mode: a WebView of the live preview; paired by QR code with a short-lived token.", p: [[960, 322], [918, 322], [918, 432], [160, 432], [160, 416]] },
   { id: "mobile-gateway", from: "mobileapp", to: "gateway", proto: "http", label: "HTTPS · platform tunnel", desc: "Connected and Cloud: the live preview opens through the platform tunnel, signed in with an Identity token. Later the app also receives notifications for platform jobs (P-12).", p: [[1000, 346], [1000, 490], [700, 490], [700, 550]] },
-  { id: "platform-gateway", from: "platformapp", to: "gateway", proto: "http", label: "REST (HTTPS)", desc: "The platform app's server (the BFF) calls the Gateway from loaders and actions with the access token attached server-side; browser calls go through its same-origin /api/* forwarding route with CSRF protection (D-34). In Phase 0, before the backend exists, MSW answers these calls (D-33).", p: [[60, 96], [28, 96], [28, 565], [40, 565]] },
+  { id: "platform-gateway", from: "platformapp", to: "gateway", proto: "http", label: "REST (HTTPS)", desc: "The platform app's server (the BFF) calls the Gateway from loaders and actions with the access token attached server-side; browser calls go through its same-origin /api/* forwarding route with CSRF protection (D-34). Until the backend skeleton exists, MSW answers these calls (D-33); afterwards the real API is the default and the mocks stay as a frontend mode with real sign-in (D-43).", p: [[60, 96], [28, 96], [28, 565], [40, 565]] },
   { id: "platform-gateway-ws", from: "platformapp", to: "gateway", proto: "realtime", label: "SignalR", desc: "Streamed generation tokens and job status for the Studio, through the platform app's realtime adapter; the WebSocket is forwarded by the platform app's server and proxied by the Gateway to the Core API's hub (P-06).", p: [[60, 76], [18, 76], [18, 585], [40, 585]] },
-  { id: "platform-identity", from: "platformapp", to: "identity", proto: "auth", label: "OIDC · code + PKCE", desc: "The platform app sends the browser to Identity's Razor login page and back to its callback, then exchanges the code for tokens server-side as a confidential client; refresh and sign-out go to Identity too. Built after Identity exists; there is no mock login server (D-34, D-39).", p: [[60, 108], [34, 108], [34, 680], [40, 680]] },
-  { id: "gateway-core", from: "gateway", to: "core", proto: "http", label: "reverse proxy", desc: "Forwards REST and SignalR traffic after validating the JWT.", p: [[400, 600], [400, 635]] },
-  { id: "gateway-identity", from: "gateway", to: "identity", proto: "auth", label: "JWKS", desc: "The Gateway fetches Identity's public signing keys and validates JWTs at the edge; the services validate them again. Login pages are not routed through the Gateway.", p: [[115, 600], [115, 635]] },
+  { id: "platform-identity", from: "platformapp", to: "identity", proto: "auth", label: "OIDC · code + PKCE", desc: "The platform app sends the browser to Identity's Razor login page and back to its callback, then exchanges the code for tokens server-side as a confidential client with openid-client; refresh and sign-out go to Identity too. Directly, not through the Gateway: the issuer is one URL and brute-force protection lives in Identity (D-43). There is no mock login server (D-39).", p: [[60, 108], [34, 108], [34, 680], [40, 680]] },
+  { id: "gateway-core", from: "gateway", to: "core", proto: "http", label: "reverse proxy", desc: "Forwards REST (later SignalR) traffic after validating the JWT; routes come from configuration and paths pass through unchanged.", p: [[400, 600], [400, 635]] },
+  { id: "gateway-identity", from: "gateway", to: "identity", proto: "auth", label: "JWKS", desc: "The Gateway fetches Identity's public signing keys and validates JWTs at the edge; the services validate them again. Identity itself is not behind the Gateway (D-43).", p: [[115, 600], [115, 635]] },
+  { id: "core-identity", from: "core", to: "identity", proto: "auth", label: "JWKS", desc: "The Core API validates the JWT again (defence in depth) with Identity's public keys and builds profiles from its claims; it never calls Identity for profile data (D-43).", p: [[240, 670], [190, 670]] },
   { id: "core-aigen", from: "core", to: "aigen", proto: "grpc", label: "gRPC stream", desc: "One server stream per generation: tokens flow back as they arrive, and cancelling in the Studio cancels the stream.", p: [[620, 675], [650, 675]] },
   { id: "core-export", from: "core", to: "export", proto: "grpc", label: "gRPC", desc: "Starts export jobs and receives progress; a polyglot .NET → Node boundary.", p: [[620, 780], [650, 780]] },
   { id: "aigen-models", from: "aigen", to: "models", proto: "http", label: "HTTPS · SSE", desc: "Calls Claude with the platform's key through the Anthropic SDK and streams the response.", p: [[880, 670], [960, 670]] },
   { id: "export-github", from: "export", to: "github", proto: "http", label: "GitHub REST", desc: "Creates a repository and pushes the generated project.", p: [[880, 775], [960, 775]] },
-  { id: "identity-postgres", from: "identity", to: "postgres", proto: "data", label: "SQL", desc: "Users, external logins, OpenIddict applications, authorizations and tokens.", p: [[90, 705], [90, 900]] },
-  { id: "core-postgres", from: "core", to: "postgres", proto: "data", label: "SQL · EF Core", desc: "Profiles, project documents (JSONB), versions, billing, metering, outbox; one schema per module.", p: [[250, 825], [250, 855], [170, 855], [170, 900]] },
+  { id: "identity-postgres", from: "identity", to: "postgres", proto: "data", label: "SQL", desc: "Its own identity database: users, external logins, OpenIddict applications, authorizations and tokens.", p: [[90, 705], [90, 900]] },
+  { id: "core-postgres", from: "core", to: "postgres", proto: "data", label: "SQL · EF Core", desc: "The coreapi database, one schema per module: profiles, project documents (JSONB), versions, billing, metering, outbox.", p: [[250, 825], [250, 855], [170, 855], [170, 900]] },
   { id: "core-redis", from: "core", to: "redis", proto: "data", label: "RESP", desc: "Cache, SignalR backplane, locks.", p: [[345, 825], [345, 900]] },
   { id: "core-neo4j", from: "core", to: "neo4j", proto: "data", label: "Bolt · Cypher", desc: "Insights queries for the Studio's Insights panel.", p: [[435, 825], [435, 992], [470, 992], [470, 1015]] },
   { id: "core-bus", from: "core", to: "bus", proto: "events", label: "publish + consume", desc: "The outbox publisher sends events; the Metering and Notifications modules consume them. Published outbox rows stay in Postgres as an event log for replay.", p: [[520, 825], [520, 900]] },
@@ -911,11 +927,13 @@ const FLOWS = [
     ["export-github", "…or creates a repository and pushes the code."],
     ["platform-gateway-ws", "Job status and the download link reach the Studio over SignalR."] ] },
   { id: "signin", name: "Sign in", view: "platform", steps: [
-    ["platform-identity", "The platform app's server (the BFF) sends the browser to Identity's login page (Authorization Code + PKCE); the user signs in with a password or GitHub."],
-    ["identity-postgres", "Identity checks the user and redirects back with a code; the BFF exchanges it for tokens, which stay in its server-side session. The browser gets only an httpOnly cookie (D-34)."],
+    ["platform-identity", "The platform app's server (the BFF) sends the browser straight to Identity's login page (Authorization Code + PKCE); the user signs in with a password or GitHub."],
+    ["identity-postgres", "Identity checks the user and redirects back with a code; the BFF exchanges it for tokens, which stay in its server-side session in Redis. The browser gets only an httpOnly cookie (D-34)."],
     ["platform-gateway", "Loaders and the /api/* route call the Gateway with the access token attached server-side."],
     ["gateway-identity", "The Gateway validates the JWT with Identity's public keys…"],
-    ["gateway-core", "…and forwards the request; the Accounts module creates the profile on first use."] ] },
+    ["gateway-core", "…and forwards the request to the Core API."],
+    ["core-identity", "The Core API validates the JWT again; the Accounts module creates or refreshes the profile from the token's claims."],
+    ["core-postgres", "The profile is read from and saved to the coreapi database. This end-to-end path under aspire run is how Phase 0 is done (D-43)."] ] },
   { id: "stripe-webhook", name: "Stripe webhook", view: "platform", steps: [
     ["stripe-functions", "Stripe calls the webhook Function, which verifies the signature. This works even while the cluster is stopped."],
     ["functions-bus", "The Function puts the event on a Service Bus queue."],
@@ -929,7 +947,7 @@ const PARTS = [
   { id: "mobile", name: "Mobile", prefix: "M", doc: "parts/mobile/mobile.md",
     about: "Mobile layout workflow, preview on a real phone, and a native target. Planned separately, in Phase 7; the Studio already renders any device width." },
   { id: "platform", name: "Platform", prefix: "P", doc: "parts/platform/platform.md",
-    about: "The platform app and the backend services behind Connected and Cloud modes. It starts with a skeleton (Phase 0): UI kit, platform app with sign-in and profile, then Aspire, Identity, Gateway and the Core API. Everything runs on your machine first; Azure deployment is one late, optional epic." },
+    about: "The platform app and the backend services behind Connected and Cloud modes. It starts with a skeleton (Phase 0): UI kit and platform app against mocks, then Aspire with the Core API, Identity, the Gateway and sign-in. Everything runs on your machine first; Azure deployment is one late, optional epic." },
   { id: "learning", name: "Learning track", prefix: "L", doc: "parts/learning-track/learning-track.md",
     about: "Technologies added mainly to learn them. Each has a real job in the platform, and everything runs locally first." }
 ];
@@ -945,13 +963,13 @@ const FEATURES = [
   { id: "mobile-layout", part: "mobile", name: "Mobile layout", path: "mobile/mobile-layout", about: "Mobile view, computed defaults, per-block overrides, diagnostics." },
   { id: "companion", part: "mobile", name: "Companion app", path: "mobile/companion-app", about: "Expo app: scan a QR code, see the live preview on your phone." },
   { id: "native", part: "mobile", name: "Native target", path: "mobile/native-target", about: "React Native / Expo codegen target." },
-  { id: "foundation", part: "platform", name: "Foundation", path: "platform/foundation", about: ".NET solution, Aspire AppHost (services, platform app), OpenTelemetry end to end, module template and migrations; Terraform deployment." },
-  { id: "gateway", part: "platform", name: "Gateway", path: "platform/gateway", about: "YARP entry point behind the BFF: routing, JWT validation, rate limits; SignalR later." },
-  { id: "identity", part: "platform", name: "Identity", path: "platform/identity", about: "OpenIddict OIDC server for authentication only: Razor login pages, GitHub login, account security." },
+  { id: "foundation", part: "platform", name: "Foundation", path: "platform/foundation", about: ".NET solution, C# Aspire AppHost (services, platform app), OpenTelemetry end to end, Core API with one project per module, OpenAPI + Scalar, a migration worker per service; Terraform deployment later." },
+  { id: "gateway", part: "platform", name: "Gateway", path: "platform/gateway", about: "YARP entry point for APIs only, behind the BFF: routing from configuration, JWT validation, rate limits; SignalR later. Identity is reached directly." },
+  { id: "identity", part: "platform", name: "Identity", path: "platform/identity", about: "OpenIddict OIDC server for authentication only, reached directly: Razor login pages, GitHub login, account security, signed JWTs with profile claims, its own database." },
   { id: "core-api", part: "platform", name: "Core API", path: "platform/core-api", about: "Modular monolith: Accounts, Projects, Realtime, Billing, Metering, Prompt Library, Notifications." },
   { id: "ai-service", part: "platform", name: "AI service", path: "platform/ai-service", about: "gRPC-streaming generation with the platform's key." },
   { id: "export", part: "platform", name: "Export service", path: "platform/export-service", about: "Node gRPC service: codegen, zip or GitHub push." },
-  { id: "connected", part: "platform", name: "Platform app", path: "platform/platform-app", about: "UI kit (packages/ui), React Router v8 app with server rendering and a BFF: shell, sign-in, profile, landing page; later the real Studio with platform adapters and account extras." },
+  { id: "connected", part: "platform", name: "Platform app", path: "platform/platform-app", about: "UI kit (packages/ui), React Router v8 app with server rendering and a BFF: shell, sign-in, profile, mocks kept as a frontend mode; later the real Studio with platform adapters and account extras." },
   { id: "serverless", part: "platform", name: "Serverless jobs", path: "platform/serverless-jobs", about: "Azure Functions: Stripe webhook intake, export cleanup, asset thumbnails." },
   { id: "events", part: "learning", name: "Events", path: "learning-track/events", about: "Message bus (RabbitMQ / Service Bus), outbox, idempotent consumers; Billing extraction; Kafka upgrade later." },
   { id: "design-graph", part: "learning", name: "Design Graph", path: "learning-track/design-graph", about: "Neo4j read model for insights on prompts, skills and blocks." },
@@ -1000,12 +1018,12 @@ const EPICS = [
   ["M-03","React Native / Expo target","native",7,["S-17","M-01"],"HTML to native mapping with NativeWind, conformance validator, Expo Router."],
   ["P-17","UI foundation","connected",0,[],"packages/ui: semantic tokens with light and dark modes, base components, overlays and toasts, Storybook; later the app theme edited with the S-05 theme studio.","progress","skeleton, later"],
   ["P-08","Platform app shell","connected",0,["P-17"],"Server-rendered shell against MSW mocks: top bar with user menu, dashboard placeholder, Studio stub, light/dark without flash, errors; later the project list and Local import/export.","progress","skeleton, foundation, connected"],
-  ["P-19","Profile & account","connected",0,["P-08"],"Profile page, display name, light/dark preference, account security links; Core API Accounts module with first-use profiles; mocks replaced by generated types.","progress","skeleton"],
-  ["P-20","Landing page","connected",4,["P-17","P-08"],"One-page Astro site linking to the platform app, with docs and pricing (moved out of Phase 0 by D-39).","draft","later"],
-  ["P-01","Backend foundation","foundation",0,[],"One-command Aspire AppHost (services, platform app), one trace end to end, module template, per-module migrations; later Azurite and enforced module boundaries.","draft","skeleton, foundation"],
-  ["P-03","Identity service","identity",0,["P-01","P-17"],"OpenIddict + Razor Pages: sign-up with email confirmation, sign-in, reset, GitHub login and linking, account security, token lifetimes and keys; later Google, roles and service clients.","draft","skeleton, foundation, connected"],
-  ["P-02","Gateway (YARP)","gateway",0,["P-01","P-03"],"Routing through service discovery, JWT validation at the edge, per-user rate limits with 429, telemetry; later SignalR proxying and limits shared in Redis.","draft","skeleton, connected"],
-  ["P-18","BFF authentication","connected",0,["P-08","P-03"],"OIDC Authorization Code + PKCE on the platform app server, built after the backend skeleton directly against Identity (D-39): sign in and out, protected routes, quiet refresh, /api/* forwarding with CSRF, Redis sessions.","draft","skeleton"],
+  ["P-19","Profile & account","connected",0,["P-08"],"Profile page, display name, light/dark preference, account page linking to Identity; Core API Accounts module with profiles from token claims; the real API by default, mocks kept as a frontend mode.","progress","skeleton"],
+  ["P-20","Landing page","connected",8,["P-17","P-08"],"One-page Astro site linking to the platform app, later docs and pricing. Unscheduled (D-43).","draft","later"],
+  ["P-01","Backend foundation","foundation",0,[],"C# Aspire AppHost running Postgres, the Core API and the platform app; ServiceDefaults with OpenTelemetry; Core API with one project per module, OpenAPI + Scalar, a migration worker; .NET checks; later Azurite, enforced module boundaries and a backend diagnostics page.","ready","skeleton, foundation"],
+  ["P-03","Identity service","identity",0,["P-01","P-17"],"OpenIddict + Razor Pages, reached directly: sign-up with email confirmation, sign-in, reset, GitHub login and linking, account security, brute-force protection, signed JWTs with profile claims, own database and worker; later Google, roles and service clients.","ready","skeleton, foundation, connected"],
+  ["P-02","Gateway (YARP)","gateway",0,["P-01","P-03"],"APIs only: routes in configuration with paths unchanged, JWT validation at the edge and again in the Core API, per-user rate limits with 429, telemetry; later SignalR proxying and limits shared in Redis.","ready","skeleton, connected"],
+  ["P-18","BFF authentication","connected",0,["P-08","P-03","P-01","P-02"],"OIDC Code + PKCE on the platform app server with openid-client, directly against Identity: sign in and out, protected routes, quiet refresh, Redis sessions from the first story, /api/* forwarding with CSRF, GitHub sign-in.","ready","skeleton"],
   ["P-04","Projects module","core-api",2,["P-01","P-03"],"JSONB projects with schema validation, versions, assets, upload and download."],
   ["P-05","AI Generation service","ai-service",3,["P-01"],"gRPC streaming, Anthropic SDK, retries, fake provider, parity with local generation."],
   ["P-06","Real-time delivery","core-api",3,["P-02","P-04"],"SignalR hub, Redis backplane, streamed tokens and job status."],
@@ -1032,17 +1050,20 @@ const EPICS = [
   ["L-12","Kafka upgrade","events",7,["L-01","L-02"],"Kafka for event streams: topics, partition keys, projections and analytics read from Kafka, replay; work queues stay on the bus."]
 ].map(([id, name, feature, phase, deps, summary, status = "planned", stages = ""]) => ({ id, name, feature, phase, deps, summary, status, stages }));
 const PHASES = [
-  [0, "Platform skeleton", "Frontend first against MSW mocks: UI kit with light and dark, platform app shell with a Studio stub, profile. Then the backend skeleton: Aspire, Core API with Accounts, Identity, Gateway; then BFF sign-in against Identity and the mocks switched off (D-39)."],
+  [0, "Platform skeleton", "Frontend first against MSW mocks: UI kit with light and dark, platform app shell with a Studio stub, profile. Then the backend skeleton (D-43): Aspire AppHost with Postgres and the Core API, Identity, the Gateway, the Accounts module; then BFF sign-in against Identity, and the real API by default with the mocks kept as a frontend mode. Done when aspire run starts it all and a user signs in and edits their profile end to end."],
   [1, "Studio alpha", "The smallest Studio the backend can be built against: schema + JSON Schema export, adapters, Runner, canvas with block frames, random starter layout, Structure panel, inspector, one AI task with proposals, undo."],
-  [2, "Studio MVP ∥ Platform foundation", "Studio: theme studio, knowledge base, history, run preview, Compact, minimal logic. Platform: Projects module, real project dashboard, Azurite, module boundaries, Google login."],
+  [2, "Studio MVP ∥ Platform foundation", "Studio: theme studio, knowledge base, history, run preview, Compact, minimal logic. Platform: Projects module, real project dashboard, Azurite, module boundaries, backend diagnostics page, Google login."],
   [3, "Studio v1 ∥ Platform connected", "Studio: AI themes, prompt bar, logic v1, prompt library, Developer panels, Claude Code. Platform: AI service, realtime, export, the real Studio in the platform app with adapters, Local import/export."],
-  [4, "Product features", "Account extras, billing in Stripe test mode, metering, notifications, Astro landing page with docs and pricing.", true],
+  [4, "Product features", "Account extras, billing in Stripe test mode, metering, notifications.", true],
   [5, "Learning track", "Message bus, Design Graph, observability, load, chaos, extraction, Kubernetes depth, serverless jobs.", true],
   [6, "Cloud deployment", "Terraform to Azure, cheapest first, stopped when idle.", true],
-  [7, "Later / garden", "Studio garden (targets, porting, pro tools…), the Mobile part, Kafka upgrade, collaboration, preview hosting, analytics, AWS."]
+  [7, "Later / garden", "Studio garden (targets, porting, pro tools…), the Mobile part, Kafka upgrade, collaboration, preview hosting, analytics, AWS."],
+  [8, "Unscheduled", "Kept in the plan without a phase: the Astro landing page (D-43).", true]
 ];
 /* ===== END DATA ===== */
 
+const phaseTag = n => n === 8 ? "—" : "P" + n;
+const phaseName = n => n === 8 ? "unscheduled" : String(n);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const el = (tag, attrs = {}, html = "") => { const n = document.createElement(tag); for (const k in attrs) n.setAttribute(k, attrs[k]); n.innerHTML = html; return n; };
 
@@ -1080,7 +1101,7 @@ function renderControls() {
     v.appendChild(b);
   });
   PHASES.forEach(([n, title]) => {
-    const b = el("button", { class: "pill", type: "button", "aria-pressed": String(arch.phases.has(n)), title: "Select several phases to combine them" }, `<span class="mono">P${n}</span> ${esc(title)}`);
+    const b = el("button", { class: "pill", type: "button", "aria-pressed": String(arch.phases.has(n)), title: "Select several phases to combine them" }, `<span class="mono">${phaseTag(n)}</span> ${esc(title)}`);
     b.onclick = () => { arch.phases.has(n) ? arch.phases.delete(n) : arch.phases.add(n); keepValid(); renderArch(); };
     ph.appendChild(b);
   });
@@ -1144,7 +1165,7 @@ function moduleSvg(m, cls) {
   s += `<rect class="band" x="${x + 1}" y="${y + 1}" width="${w - 2}" height="5" rx="2" style="fill:var(--${m.color})"/>`;
   const ty = y + (m.big ? 30 : 27);
   s += `<text class="nm" x="${x + 12}" y="${ty}">${esc(m.name)}</text>`;
-  s += `<text class="ph" x="${x + w - 10}" y="${y + 20}" text-anchor="end">P${m.phase}</text>`;
+  s += `<text class="ph" x="${x + w - 10}" y="${y + 20}" text-anchor="end">${phaseTag(m.phase)}</text>`;
   s += `<text class="tc" x="${x + 12}" y="${ty + 18}">${esc(m.tech)}</text>`;
   if (m.extra) s += `<text class="ab" x="${x + 12}" y="${ty + 36}">${esc(m.extra)}</text>`;
   if (m.subs) {
@@ -1278,7 +1299,7 @@ function renderArchDetail() {
   } else if (arch.mode === "module") {
     const m = MOD[arch.id];
     const kind = { ours: "WibeBlock module", store: "data store", external: "external or your own tool" }[m.kind];
-    d.appendChild(el("div", { class: "eyebrow" }, `${esc(m.zone)} · ${kind} · phase ${m.phase}`));
+    d.appendChild(el("div", { class: "eyebrow" }, `${esc(m.zone)} · ${kind} · phase ${phaseName(m.phase)}`));
     d.appendChild(el("h3", {}, esc(m.name)));
     d.appendChild(el("span", { class: "tech" }, esc(m.tech)));
     d.appendChild(el("p", {}, esc(m.about)));
@@ -1333,7 +1354,7 @@ function renderRoadmap() {
   const root = document.getElementById("roadmap");
   PHASES.forEach(([n, title, text, optional]) => {
     const row = el("div", { class: "phase" + (optional ? " optional" : "") },
-      `<div><div class="num">Phase ${n}${optional ? " · optional" : ""}</div><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`);
+      `<div><div class="num">${n === 8 ? "No phase" : "Phase " + n}${optional && n !== 8 ? " · optional" : ""}</div><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`);
     const eps = el("div", { class: "ep-row" });
     EPICS.filter(e => e.phase === n).forEach(e => eps.appendChild(chip(e)));
     row.appendChild(eps); root.appendChild(row);
@@ -1369,7 +1390,7 @@ function renderDetail() {
   const slug = e.name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const mods = MODULES.filter(m => m.epics.includes(e.id)).map(m => m.name);
   d.innerHTML = `<div class="eyebrow">${esc(p.name)} · ${esc(f.name)}</div><h3>${e.id} ${esc(e.name)}</h3><p>${esc(e.summary)}</p>
-    <dl class="kv"><dt>Phase</dt><dd>${e.phase}</dd>${e.stages ? `<dt>Stages</dt><dd>${esc(e.stages)}</dd>` : ""}<dt>Status</dt><dd><span class="status ${e.status}">${statusLabel[e.status]}</span></dd>
+    <dl class="kv"><dt>Phase</dt><dd>${phaseName(e.phase)}</dd>${e.stages ? `<dt>Stages</dt><dd>${esc(e.stages)}</dd>` : ""}<dt>Status</dt><dd><span class="status ${e.status}">${statusLabel[e.status]}</span></dd>
     <dt>Depends on</dt><dd class="ep-row" id="d-deps"></dd><dt>Needed by</dt><dd class="ep-row" id="d-by"></dd>
     ${mods.length ? `<dt>Modules</dt><dd>${esc(mods.join(", "))}</dd>` : ""}
     <dt>File</dt><dd class="mono" style="word-break:break-all">parts/${f.path}/epics/${e.id}-${slug}.md</dd></dl>`;
@@ -1543,103 +1564,227 @@ renderArch();
   shuffle();
 })();
 
-/* ---------- Studio chapter: frontend structure ---------- */
-// b: [x, y, w, h]; color: band colour token. Coordinates: 1000 x 664.
-const FE_NODES = [
-  { id: "host-local", name: "Local host", tech: "apps/studio · Vite", color: "blue", b: [40, 20, 220, 56], stage: "alpha",
-    about: "What pnpm dev runs: renders the Studio package and passes Runner adapters. No login, no accounts.", epics: ["S-02", "S-09"] },
-  { id: "host-platform", name: "Platform app", tech: "apps/platform · RR7 SSR + BFF", color: "red", b: [280, 20, 220, 56], stage: "Phase 3",
-    about: "React Router v7 in framework mode with server rendering: login through a backend-for-frontend, dashboard and account pages. Its editor route renders the Studio with platform adapters and fills the slots (D-26).", epics: ["P-08", "P-16", "P-14"] },
-  { id: "host-vscode", name: "VS Code webview", tech: "apps/vscode-ext", color: "blue", b: [520, 20, 220, 56], stage: "garden",
-    about: "The extension shows the Studio in a webview; the extension host answers what the Runner would answer.", epics: ["S-11"] },
-  { id: "root", name: "<Studio> package", tech: "packages/studio · adapters + slots context · TanStack Router", color: "blue", b: [40, 116, 700, 56], stage: "alpha",
-    about: "The editor as one React component. Takes adapters and slots from its host through context, owns its routes (workspaces) and URL state (page, selection, viewport, zoom), and knows nothing about login (D-19). Suspense and error boundaries live at this level.", epics: ["S-02"] },
-  { id: "ws-design", name: "Design", tech: "canvas · Structure · Files · inspector", color: "blue", b: [40, 212, 128, 96], stage: "alpha",
-    about: "The design canvas renders the page from project data in an iframe through a portal, at any viewport with zoom (D-20, D-27); block frames with border buttons are drawn above it (D-29). New pages start from a random starter layout (D-28). The left panel shows Structure and Files with dnd-kit and TanStack Virtual (D-30); the inspector is generated from the block schema with React Hook Form + Zod. Proposals are reviewed here.", epics: ["S-03", "S-31", "S-18", "S-32", "S-19", "S-04"] },
-  { id: "ws-logic", name: "Logic", tech: "React Flow graphs", color: "blue", b: [183, 212, 128, 96], stage: "MVP (optional)",
-    about: "Blueprint-style graphs per page and per framework, bound to block ports (D-21). React Flow with custom nodes; generated into hooks and handlers.", epics: ["S-25", "S-26", "S-27"] },
-  { id: "ws-theme", name: "Theme", tech: "token editor · palette", color: "blue", b: [326, 212, 128, 96], stage: "alpha → v1",
-    about: "Theme studio: presets, several themes per project, palette tool with contrast checks; AI themes in v1 stream structured output (useObject).", epics: ["S-05", "S-24"] },
-  { id: "ws-knowledge", name: "Knowledge", tech: "notes · style guide", color: "blue", b: [469, 212, 128, 96], stage: "MVP",
-    about: "Notes about the app sent as AI context, with the style guide pinned (D-23). Search with useDeferredValue.", epics: ["S-21"] },
-  { id: "ws-preview", name: "Preview", tech: "run preview iframe", color: "blue", b: [612, 212, 128, 96], stage: "MVP",
-    about: "The real generated app from the Runner's Vite server (or Sandpack on the platform). Bridge events arrive through useSyncExternalStore. Developer panels (Monaco) in v1.", epics: ["S-06", "S-28"] },
-  { id: "st-redux", name: "Document store", tech: "Redux Toolkit · Immer patches", color: "brown", b: [40, 356, 163, 72], stage: "alpha",
-    about: "The project document as entity maps (pages, blocks, nodes, edges, bindings), history with patches and grouped transactions, and AI proposals. Listener middleware autosaves through the storage adapter and marks bodies stale (D-24).", epics: ["S-02", "S-15", "S-04"] },
-  { id: "st-zustand", name: "UI store", tech: "Zustand", color: "brown", b: [219, 356, 163, 72], stage: "alpha",
-    about: "Fast-changing state that must never enter history: hover, drag in progress, zoom and pan, panel sizes.", epics: ["S-03", "S-14"] },
-  { id: "st-query", name: "Server cache", tech: "TanStack Query", color: "brown", b: [398, 356, 163, 72], stage: "alpha",
-    about: "Data owned by a backend: project list, AI settings, preview status, generated files. The same hooks work against the Runner and, through the platform adapters, against the platform API.", epics: ["S-02", "P-16"] },
-  { id: "st-url", name: "URL state", tech: "router search params", color: "brown", b: [577, 356, 163, 72], stage: "alpha",
-    about: "Workspace, page, selected block, viewport and zoom: shareable and restored on reload.", epics: ["S-02", "S-03"] },
-  { id: "adapters", name: "Adapters", tech: "storage · ai · export · preview · realtime", color: "blue", b: [40, 476, 700, 58], stage: "alpha",
-    about: "The contract every host fills in (D-19). The Studio never calls a backend directly; it calls these interfaces, so Local and platform behave the same.", epics: ["S-02", "P-16"] },
-  { id: "be-runner", name: "Node Runner", tech: "apps/runner · HTTP + WebSocket", color: "blue", b: [40, 572, 340, 52], stage: "alpha",
-    about: "Local backend: project files on disk, AI tasks with the user's key, codegen and the Vite preview, Compact, MCP for Claude Code.", epics: ["S-09", "S-10", "S-13"] },
-  { id: "be-platform", name: "Platform", tech: "BFF → Gateway → services", color: "red", b: [400, 572, 340, 52], stage: "Phase 2–3",
-    about: "Projects as JSONB, AI Generation over gRPC streamed by SignalR, Export service. Browser calls go through the platform app's BFF (D-26).", epics: ["P-04", "P-05", "P-06", "P-07", "P-16"] },
-  { id: "pkg-ui", name: "packages/ui", tech: "Tailwind v4 · Radix · CVA · Storybook", color: "lime", b: [780, 226, 180, 90], stage: "alpha",
-    about: "The Studio's own components, built the shadcn way: written by hand where simple, on Radix where behaviour is hard. Motion for animation (D-24).", epics: ["S-14"] },
-  { id: "pkg-core", name: "packages/core", tech: "Zod schema · frame → CSS · codegen", color: "lime", b: [780, 330, 180, 110], stage: "alpha",
-    about: "Schema and validation (with a JSON Schema export for .NET), migrations, the frame → CSS mapping shared by canvas and codegen, the body sanitiser, codegen targets. Heavy work runs in a web worker via Comlink.", epics: ["S-01", "S-13"] },
-  { id: "pkg-ai", name: "packages/ai + prompts", tech: "AI tasks · Vercel AI SDK", color: "lime", b: [780, 572, 180, 52], stage: "alpha",
-    about: "AI task definitions, providers and context assembly, run by the Runner. The prompts are data the platform's .NET AI service reads too, so both pipelines match.", epics: ["S-07", "S-08", "P-05"] }
-];
-// kind: local (same page or process) | http (network). arrow: false for rail segments.
-const FE_EDGES = [
-  { from: "host-local", to: "root", kind: "local", label: "renders, Runner adapters", p: [[150, 76], [150, 116]] },
-  { from: "host-platform", to: "root", kind: "local", label: "renders, platform adapters", p: [[390, 76], [390, 116]] },
-  { from: "host-vscode", to: "root", kind: "local", label: "renders in a webview", p: [[630, 76], [630, 116]] },
-  ...[104, 247, 390, 533, 676].map((x, i) => ({ from: "root", to: ["ws-design", "ws-logic", "ws-theme", "ws-knowledge", "ws-preview"][i], kind: "local", label: "route", p: [[x, 172], [x, 212]] })),
-  ...[104, 247, 390, 533, 676].map(x => ({ rail: true, kind: "local", p: [[x, 308], [x, 332]] })),
-  { rail: true, kind: "local", p: [[104, 332], [676, 332]] },
-  ...[121, 300, 479, 658].map((x, i) => ({ from: "workspaces", to: ["st-redux", "st-zustand", "st-query", "st-url"][i], kind: "local", label: "read and update", p: [[x, 332], [x, 356]] })),
-  { from: "st-redux", to: "adapters", kind: "local", label: "autosave, load", p: [[121, 428], [121, 476]] },
-  { from: "st-query", to: "adapters", kind: "local", label: "queries, mutations", p: [[479, 428], [479, 476]] },
-  { from: "adapters", to: "be-runner", kind: "http", label: "HTTP + WebSocket", p: [[210, 534], [210, 572]] },
-  { from: "adapters", to: "be-platform", kind: "http", label: "BFF: REST + SignalR", p: [[570, 534], [570, 572]] },
-  { from: "root", to: "pkg-ui", kind: "local", label: "imports components", p: [[740, 144], [870, 144], [870, 226]] },
-  { from: "be-runner", to: "pkg-ai", kind: "local", label: "runs AI tasks", p: [[210, 624], [210, 648], [870, 648], [870, 624]] },
-  { from: "be-platform", to: "pkg-ai", kind: "local", label: "reads the same prompts", p: [[740, 598], [780, 598]] }
-];
-const FE = Object.fromEntries(FE_NODES.map(n => [n.id, n]));
-let feSel = "root";
-function renderFe() {
-  let s = `<defs>${["local", "http"].map(k => `<marker id="fm-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,1 L10,5 L0,9 z" class="mk-${k}"/></marker>`).join("")}</defs>`;
-  s += `<g class="fe-zone"><rect x="768" y="196" width="204" height="258" rx="14"/><text x="782" y="215">Shared packages</text></g>`;
-  const hot = new Set(FE_EDGES.filter(e => e.from === feSel || e.to === feSel || (e.from === "workspaces" && feSel.startsWith("ws-"))).map(e => FE_EDGES.indexOf(e)));
-  FE_EDGES.forEach((e, i) => {
-    const cls = e.rail ? (feSel.startsWith("ws-") ? "hot" : "") : hot.has(i) ? "hot" : "";
-    s += `<path class="edge p-${e.kind} ${cls}" d="${roundedPath(e.p)}"${e.rail ? "" : ` marker-end="url(#fm-${e.kind})"`}/>`;
+/* ---------- Frontend map ---------- */
+// Two views (platform app, Studio). b: [x, y, w, h]; color: band colour token.
+// state: built | progress | stub (exists now) · p0 (rest of Phase 0) · later. now / plan: what exists today and what comes.
+const FE_STATE = { built: "built", progress: "in progress", stub: "stub", p0: "rest of Phase 0", later: "later" };
+const FE_KIND = { local: "in the page or process", http: "network", auth: "OIDC / JWT", data: "storage" };
+const FE_VIEWS = {
+  platform: { name: "Platform app", box: [1000, 692],
+    zones: [
+      { k: "app", x: 20, y: 10, w: 740, h: 330, label: "apps/platform · routes, rendered on the server and hydrated in the browser" },
+      { k: "server", x: 20, y: 360, w: 740, h: 150, label: "Server only · *.server.ts and resource routes", anchor: "end" },
+      { k: "backend", x: 20, y: 540, w: 740, h: 137, label: "Backend · started by the Aspire AppHost", ly: 669 },
+      { k: "shared", x: 768, y: 10, w: 214, h: 290, label: "Shared packages" }
+    ],
+    nodes: [
+      { id: "root", name: "root.tsx", tech: "HTML document · Inter font · tooltips and toasts · navigation progress · root error page", color: "red", b: [40, 40, 700, 52], state: "built", epics: ["P-08", "P-17"],
+        now: "The document every page renders into: fonts, the UI kit's stylesheet through app.css, the tooltip provider, the toaster, a progress bar while a navigation loads, and the last-resort error page (P-08 US-3, US-6).",
+        plan: "A small script applies the light or dark mode from a cookie before the first paint, so the page never flashes the wrong mode (P-08 US-5, last in Phase 0)." },
+      { id: "layout", name: "Signed-in layout", tech: "layouts/signed-in.tsx · top bar · nav · user menu · loader: profile", color: "red", b: [40, 116, 540, 56], state: "built", epics: ["P-08", "P-19", "P-18"],
+        now: "Top bar with navigation and the user menu. Its loader fetches the profile once; shouldRevalidate skips it on plain navigations, so only form submissions reload it (D-42). A temporary button flips light and dark for development.",
+        plan: "P-18 puts it behind sign-in: without a session it redirects to Identity and back to the page asked for, and the user menu gets Sign out. The real light/dark switch keeps the choice in a cookie (P-08 US-5) and in the profile (P-19 US-3)." },
+      { id: "boundary", name: "Page boundary", tech: "layouts/page-boundary.tsx · error boundary per page", color: "red", b: [40, 192, 540, 52], state: "built", epics: ["P-08"],
+        now: "A layout without a path whose error boundary catches a failing page inside the top bar, so navigation keeps working when one page breaks." },
+      { id: "r-home", name: "/", tech: "home", color: "red", b: [40, 264, 83, 60], state: "built", epics: ["P-08", "P-18"],
+        now: "A placeholder home inside the app.",
+        plan: "With sign-in (P-18), / sends a signed-in user to the dashboard and anyone else to sign-in." },
+      { id: "r-projects", name: "/projects", tech: "dashboard", color: "red", b: [131, 264, 83, 60], state: "built", epics: ["P-08"],
+        now: "Dashboard placeholder: greets the user by display name from the layout's loader data and links to the editor stub.",
+        plan: "The real project list with create, rename and delete (P-08 US-7, Phase 2), then Local import and zip download (P-08 US-8, Phase 3)." },
+      { id: "r-profile", name: "/profile", tech: "form", color: "red", b: [222, 264, 83, 60], state: "built", epics: ["P-19"],
+        now: "Avatar, email and member-since, plus the display name form. The loader returns the profile as a promise, streamed with Suspense and Await (skeleton while loading, retry on failure); the action checks the name with Zod and puts the API's 400 problem details on the field (P-19 US-1, US-2).",
+        plan: "The light/dark preference saved in the profile (P-19 US-3), and data from the real Core API through the Gateway (P-19 US-5, US-6)." },
+      { id: "r-account", name: "/account", tech: "security", color: "red", b: [313, 264, 83, 60], state: "progress", epics: ["P-19", "P-03"],
+        now: "Being built in a parallel session (P-19 US-4): the page about how I sign in, with links to the account security settings.",
+        plan: "Its links open Identity's own Razor pages (password, GitHub link, sessions) once Identity exists (P-03); the app never shows login UI itself (D-34)." },
+      { id: "r-dev", name: "/dev/*", tech: "showcase", color: "red", b: [404, 264, 83, 60], state: "built", epics: ["P-17", "P-08"],
+        now: "Developer pages: /dev/tokens shows every token and component of the UI kit, /dev/errors triggers each error state.",
+        plan: "Storybook takes over the component showcase (P-17 US-5, last in Phase 0)." },
+      { id: "r-404", name: "* 404", tech: "not found", color: "red", b: [495, 264, 83, 60], state: "built", epics: ["P-08"],
+        now: "The catch-all route: unknown paths get a 404 page inside the layout." },
+      { id: "editor", name: "Editor route", tech: "/projects/:id/edit · full screen · <Studio> stub · user menu slot", color: "red", b: [600, 116, 140, 208], state: "built", epics: ["P-08", "P-16"],
+        now: "Outside the top-bar layout: renders the Studio package full screen and passes the user menu and a Projects link into its externalTools slot; its own loader fetches the profile.",
+        plan: "Phase 3: the real Studio with platform adapters for storage, AI, export, preview and realtime (P-16), with the slots filled the same way (D-19)." },
+      { id: "mocks", name: "MSW mocks", tech: "Vite plugin · dev server only · scenarios", color: "red", b: [40, 392, 130, 96], state: "built", epics: ["P-08", "P-19"],
+        now: "A Vite plugin starts MSW in the dev server's process when API_MOCKS=on and answers calls to API_BASE_URL: GET and PATCH /accounts/me on an in-memory profile, with scenarios (normal, slow, error, unauthorized) for every state. Never in the build. A call with no mock is reported as an error.",
+        plan: "After P-19 US-6 the mocks become a frontend mode (D-43): the AppHost starts only Identity with its stores and the platform app; sign-in is real, the mocks use the generated OpenAPI types and read the user from the token, and requests without a mock pass through. Every new Core API endpoint gets a mock handler." },
+      { id: "client", name: "API client", tech: "lib/api.server.ts · accounts.server.ts · problem details", color: "red", b: [182, 392, 130, 96], state: "built", epics: ["P-08", "P-19", "P-18"],
+        now: "A fetch wrapper that only runs on the server: base URL from API_BASE_URL, a 10-second timeout, RFC 9457 problem details turned into ApiError, and a 503 when the API can't be reached, which the error pages explain. accounts.server.ts holds the profile calls with hand-written types.",
+        plan: "Types generated from the Core API's OpenAPI document (P-19 US-6), the access token from the session on every call (P-18), and the real Gateway by default." },
+      { id: "forward", name: "/api/* route", tech: "resource route · adds the token · CSRF check", color: "red", b: [324, 392, 130, 96], state: "p0", epics: ["P-18"],
+        plan: "A same-origin route for code running in the browser: it checks the CSRF token, attaches the access token from the session and forwards the call to the Gateway, so the browser never holds a token (P-18 US-5, D-34)." },
+      { id: "session", name: "Session", tech: "openid-client · Redis store · httpOnly cookie", color: "red", b: [466, 392, 130, 96], state: "p0", epics: ["P-18"],
+        plan: "The tokens live in a server-side session and the browser gets only an httpOnly cookie. Stored in Redis from the first story, so sessions survive a restart; access tokens are refreshed quietly before they expire (P-18 US-1, US-4, D-43)." },
+      { id: "auth", name: "Auth routes", tech: "/auth/* · sign in · callback · sign out", color: "red", b: [608, 392, 130, 96], state: "p0", epics: ["P-18"],
+        plan: "Authorization Code + PKCE as a confidential client with openid-client: sign-in sends the browser to Identity's login page, the callback swaps the code for tokens, sign-out ends both sessions; GitHub sign-in through the same flow (P-18 US-1, US-2, US-6)." },
+      { id: "be-core", name: "Core API", tech: "Accounts module · /accounts/me", color: "red", b: [40, 572, 160, 52], state: "p0", epics: ["P-01", "P-19"],
+        plan: "The Accounts module serves GET and PATCH /accounts/me. It validates the JWT itself and creates or refreshes the profile from the token's claims on first use (P-19 US-5, P-01)." },
+      { id: "be-gateway", name: "Gateway", tech: "YARP · JWT · rate limits", color: "red", b: [230, 572, 190, 52], state: "p0", epics: ["P-02"],
+        plan: "The single entry point for API calls from the platform app's server: routes /accounts/* to the Core API with paths unchanged, checks the JWT and limits requests per user (P-02). APIs only (D-43)." },
+      { id: "be-redis", name: "Redis", tech: "sessions", color: "brown", b: [466, 572, 130, 52], state: "p0", epics: ["P-18"],
+        plan: "Holds the platform app's sessions (P-18); later cache, rate-limit counters and the SignalR backplane." },
+      { id: "be-identity", name: "Identity", tech: "OpenIddict · Razor pages", color: "red", b: [608, 572, 130, 52], state: "p0", epics: ["P-03"],
+        plan: "The OIDC provider, reached directly rather than through the Gateway: login, sign-up, reset and GitHub pages; issues signed JWTs that carry the profile claims (P-03, D-43)." },
+      { id: "pkg-ui", name: "packages/ui", tech: "Tailwind v4 · Radix · CVA · tokens in light and dark", color: "lime", b: [784, 40, 182, 130], state: "built", epics: ["P-17", "S-14"],
+        now: "Semantic tokens in light and dark with shadcn role names (D-38), and the base components: Button, IconButton, Input, Textarea, Label, FormField, Spinner, Skeleton, Tooltip, DropdownMenu, Avatar, Dialog, Toast. Every class lives in a *Variants.ts file (P-17 US-1 to US-4).",
+        plan: "Storybook in both modes (P-17 US-5, last in Phase 0); the Studio's own components on top (S-14); later the app's look customised with the theme studio (P-17 US-6)." },
+      { id: "pkg-studio", name: "packages/studio", tech: "<Studio externalTools> · stub", color: "lime", b: [784, 190, 182, 90], state: "stub", epics: ["S-02"],
+        now: "A stub component: a header with one slot (externalTools) that the host fills, and a 'coming soon' body. Both apps render it.",
+        plan: "The real editor from the Studio alpha (Phase 1), with the adapters and slots each host passes (D-19). See the Studio view." }
+    ],
+    edges: [
+      { from: "root", to: "layout", kind: "local", label: "renders the outlet", p: [[270, 92], [270, 116]] },
+      { from: "root", to: "editor", kind: "local", label: "renders the outlet", p: [[670, 92], [670, 116]] },
+      { from: "layout", to: "boundary", kind: "local", label: "nested layout", p: [[310, 172], [310, 192]] },
+      ...["r-home", "r-projects", "r-profile", "r-account", "r-dev", "r-404"].map((id, i) => ({ from: "boundary", to: id, kind: "local", label: "child route", p: [[81 + i * 91, 244], [81 + i * 91, 264]] })),
+      { from: "r-profile", to: "client", kind: "local", label: "loader and action", p: [[263, 324], [263, 392]] },
+      { from: "client", to: "mocks", kind: "local", label: "intercepted in development", p: [[182, 440], [170, 440]] },
+      { from: "forward", to: "session", kind: "local", label: "reads the token", p: [[454, 440], [466, 440]] },
+      { from: "auth", to: "session", kind: "local", label: "stores the tokens", p: [[608, 440], [596, 440]] },
+      { from: "client", to: "be-gateway", kind: "http", label: "REST with the bearer token", p: [[260, 488], [260, 572]] },
+      { from: "forward", to: "be-gateway", kind: "http", label: "forwards /api/*", p: [[389, 488], [389, 572]] },
+      { from: "be-gateway", to: "be-core", kind: "http", label: "/accounts/*", p: [[230, 598], [200, 598]] },
+      { from: "session", to: "be-redis", kind: "data", label: "session store", p: [[531, 488], [531, 572]] },
+      { from: "auth", to: "be-identity", kind: "auth", label: "OIDC · code + PKCE, direct", p: [[673, 488], [673, 572]] },
+      { from: "be-core", to: "be-identity", kind: "auth", label: "JWKS · checks the JWT", p: [[120, 624], [120, 648], [673, 648], [673, 624]] },
+      { from: "root", to: "pkg-ui", kind: "local", label: "components and styles", p: [[740, 66], [784, 66]] },
+      { from: "editor", to: "pkg-studio", kind: "local", label: "renders <Studio>", p: [[740, 235], [784, 235]] }
+    ] },
+  studio: { name: "Studio", box: [1000, 664],
+    zones: [{ k: "shared", x: 768, y: 196, w: 204, h: 258, label: "Shared packages" }],
+    nodes: [
+      { id: "host-local", name: "Local host", tech: "apps/studio · Vite", color: "blue", b: [40, 20, 220, 56], state: "stub", stage: "alpha", epics: ["S-02", "S-09"],
+        now: "Still the Vite starter page with the Studio stub on it.",
+        plan: "What pnpm dev:studio runs: renders the Studio package and passes Runner adapters. No login, no accounts." },
+      { id: "host-platform", name: "Platform app", tech: "apps/platform · React Router v8 · SSR + BFF", color: "red", b: [280, 20, 220, 56], state: "built", stage: "Phase 0 → 3", epics: ["P-08", "P-16", "P-14"],
+        now: "Its editor route renders the Studio stub full screen and fills the externalTools slot with the user menu. Switch to the Platform app view for its own structure.",
+        plan: "Phase 3: renders the real Studio with platform adapters and fills the slots (D-19, D-26, P-16)." },
+      { id: "host-vscode", name: "VS Code webview", tech: "apps/vscode-ext", color: "blue", b: [520, 20, 220, 56], state: "later", stage: "garden", epics: ["S-11"],
+        plan: "The extension shows the Studio in a webview; the extension host answers what the Runner would answer." },
+      { id: "root", name: "<Studio> package", tech: "packages/studio · adapters + slots context · TanStack Router", color: "blue", b: [40, 116, 700, 56], state: "stub", stage: "alpha", epics: ["S-02"],
+        now: "A stub: a header with the externalTools slot and a 'coming soon' body.",
+        plan: "The editor as one React component. Takes adapters and slots from its host through context, owns its routes (workspaces) and URL state (page, selection, viewport, zoom), and knows nothing about login (D-19). Suspense and error boundaries live at this level." },
+      { id: "ws-design", name: "Design", tech: "canvas · Structure · Files · inspector", color: "blue", b: [40, 212, 128, 96], state: "later", stage: "alpha", epics: ["S-03", "S-31", "S-18", "S-32", "S-19", "S-04"],
+        plan: "The design canvas renders the page from project data in an iframe through a portal, at any viewport with zoom (D-20, D-27); block frames with border buttons are drawn above it (D-29). New pages start from a random starter layout (D-28). The left panel shows Structure and Files with dnd-kit and TanStack Virtual (D-30); the inspector is generated from the block schema with React Hook Form + Zod. Proposals are reviewed here." },
+      { id: "ws-logic", name: "Logic", tech: "React Flow graphs", color: "blue", b: [183, 212, 128, 96], state: "later", stage: "MVP (optional)", epics: ["S-25", "S-26", "S-27"],
+        plan: "Blueprint-style graphs per page and per framework, bound to block ports (D-21). React Flow with custom nodes; generated into hooks and handlers." },
+      { id: "ws-theme", name: "Theme", tech: "token editor · palette", color: "blue", b: [326, 212, 128, 96], state: "later", stage: "alpha → v1", epics: ["S-05", "S-24"],
+        plan: "Theme studio: presets, several themes per project, palette tool with contrast checks; AI themes in v1 stream structured output (useObject)." },
+      { id: "ws-knowledge", name: "Knowledge", tech: "notes · style guide", color: "blue", b: [469, 212, 128, 96], state: "later", stage: "MVP", epics: ["S-21"],
+        plan: "Notes about the app sent as AI context, with the style guide pinned (D-23). Search with useDeferredValue." },
+      { id: "ws-preview", name: "Preview", tech: "run preview iframe", color: "blue", b: [612, 212, 128, 96], state: "later", stage: "MVP", epics: ["S-06", "S-28"],
+        plan: "The real generated app from the Runner's Vite server (or Sandpack on the platform). Bridge events arrive through useSyncExternalStore. Developer panels (Monaco) in v1." },
+      { id: "st-redux", name: "Document store", tech: "Redux Toolkit · Immer patches", color: "brown", b: [40, 356, 163, 72], state: "later", stage: "alpha", epics: ["S-02", "S-15", "S-04"],
+        plan: "The project document as entity maps (pages, blocks, nodes, edges, bindings), history with patches and grouped transactions, and AI proposals. Listener middleware autosaves through the storage adapter and marks bodies stale (D-24)." },
+      { id: "st-zustand", name: "UI store", tech: "Zustand", color: "brown", b: [219, 356, 163, 72], state: "later", stage: "alpha", epics: ["S-03", "S-14"],
+        plan: "Fast-changing state that must never enter history: hover, drag in progress, zoom and pan, panel sizes." },
+      { id: "st-query", name: "Server cache", tech: "TanStack Query", color: "brown", b: [398, 356, 163, 72], state: "later", stage: "alpha", epics: ["S-02", "P-16"],
+        plan: "Data owned by a backend: project list, AI settings, preview status, generated files. The same hooks work against the Runner and, through the platform adapters, against the platform API. The platform pages themselves stay on loaders (D-42)." },
+      { id: "st-url", name: "URL state", tech: "router search params", color: "brown", b: [577, 356, 163, 72], state: "later", stage: "alpha", epics: ["S-02", "S-03"],
+        plan: "Workspace, page, selected block, viewport and zoom: shareable and restored on reload." },
+      { id: "adapters", name: "Adapters", tech: "storage · ai · export · preview · realtime", color: "blue", b: [40, 476, 700, 58], state: "later", stage: "alpha", epics: ["S-02", "P-16"],
+        plan: "The contract every host fills in (D-19). The Studio never calls a backend directly; it calls these interfaces, so Local and platform behave the same." },
+      { id: "be-runner", name: "Node Runner", tech: "apps/runner · HTTP + WebSocket", color: "blue", b: [40, 572, 340, 52], state: "later", stage: "alpha", epics: ["S-09", "S-10", "S-13"],
+        plan: "Local backend: project files on disk, AI tasks with the user's key, codegen and the Vite preview, Compact, MCP for Claude Code." },
+      { id: "be-platform", name: "Platform", tech: "BFF → Gateway → services", color: "red", b: [400, 572, 340, 52], state: "later", stage: "Phase 2–3", epics: ["P-04", "P-05", "P-06", "P-07", "P-16"],
+        plan: "Projects as JSONB, AI Generation over gRPC streamed by SignalR, the Export service, all reached through the platform app's server (D-26). The skeleton's Accounts path through the Gateway exists from Phase 0." },
+      { id: "pkg-ui", name: "packages/ui", tech: "Tailwind v4 · Radix · CVA · Storybook", color: "lime", b: [780, 226, 180, 90], state: "built", stage: "P-17 → S-14", epics: ["P-17", "S-14"],
+        now: "Built in P-17 for the platform app: tokens in light and dark and the base components.",
+        plan: "Shared with the Studio, which adds its own components (tree rows, panels, pro inputs) the shadcn way: written by hand where simple, on Radix where behaviour is hard, with Motion for animation (S-14, D-24)." },
+      { id: "pkg-core", name: "packages/core", tech: "Zod schema · frame → CSS · codegen", color: "lime", b: [780, 330, 180, 110], state: "later", stage: "alpha", epics: ["S-01", "S-13"],
+        plan: "Schema and validation (with a JSON Schema export for .NET), migrations, the frame → CSS mapping shared by canvas and codegen, the body sanitiser, codegen targets. Heavy work runs in a web worker via Comlink." },
+      { id: "pkg-ai", name: "packages/ai + prompts", tech: "AI tasks · Vercel AI SDK", color: "lime", b: [780, 572, 180, 52], state: "later", stage: "alpha", epics: ["S-07", "S-08", "P-05"],
+        plan: "AI task definitions, providers and context assembly, run by the Runner. The prompts are data the platform's .NET AI service reads too, so both pipelines match." }
+    ],
+    // kind: local (same page or process) | http (network). rail: shared segments without an arrow.
+    edges: [
+      { from: "host-local", to: "root", kind: "local", label: "renders, Runner adapters", p: [[150, 76], [150, 116]] },
+      { from: "host-platform", to: "root", kind: "local", label: "renders, platform adapters", p: [[390, 76], [390, 116]] },
+      { from: "host-vscode", to: "root", kind: "local", label: "renders in a webview", p: [[630, 76], [630, 116]] },
+      ...[104, 247, 390, 533, 676].map((x, i) => ({ from: "root", to: ["ws-design", "ws-logic", "ws-theme", "ws-knowledge", "ws-preview"][i], kind: "local", label: "route", p: [[x, 172], [x, 212]] })),
+      ...[104, 247, 390, 533, 676].map(x => ({ rail: true, kind: "local", p: [[x, 308], [x, 332]] })),
+      { rail: true, kind: "local", p: [[104, 332], [676, 332]] },
+      ...[121, 300, 479, 658].map((x, i) => ({ from: "workspaces", to: ["st-redux", "st-zustand", "st-query", "st-url"][i], kind: "local", label: "read and update", p: [[x, 332], [x, 356]] })),
+      { from: "st-redux", to: "adapters", kind: "local", label: "autosave, load", p: [[121, 428], [121, 476]] },
+      { from: "st-query", to: "adapters", kind: "local", label: "queries, mutations", p: [[479, 428], [479, 476]] },
+      { from: "adapters", to: "be-runner", kind: "http", label: "HTTP + WebSocket", p: [[210, 534], [210, 572]] },
+      { from: "adapters", to: "be-platform", kind: "http", label: "BFF: REST + SignalR", p: [[570, 534], [570, 572]] },
+      { from: "root", to: "pkg-ui", kind: "local", label: "imports components", p: [[740, 144], [870, 144], [870, 226]] },
+      { from: "be-runner", to: "pkg-ai", kind: "local", label: "runs AI tasks", p: [[210, 624], [210, 648], [870, 648], [870, 624]] },
+      { from: "be-platform", to: "pkg-ai", kind: "local", label: "reads the same prompts", p: [[740, 598], [780, 598]] }
+    ] }
+};
+const fe = { view: "platform", show: "plan", sel: { platform: "layout", studio: "root" } };
+const FE_SHOW = [["now", "Built now"], ["p0", "End of Phase 0"], ["plan", "Full plan"]];
+const feExists = n => ["built", "progress", "stub"].includes(n.state);
+const feOn = n => fe.show === "plan" || feExists(n) || (fe.show === "p0" && n.state === "p0");
+const feDot = { built: "var(--ok)", progress: "var(--blue)", stub: "var(--muted)", p0: "var(--orange)", later: "none" };
+function renderFeControls() {
+  const v = document.getElementById("fe-view"), sh = document.getElementById("fe-show");
+  [v, sh].forEach(n => n.querySelectorAll("button").forEach(b => b.remove()));
+  Object.entries(FE_VIEWS).forEach(([id, vw]) => {
+    const b = el("button", { class: "pill", type: "button", "aria-pressed": String(fe.view === id) }, esc(vw.name));
+    b.onclick = () => { fe.view = id; renderFe(); }; v.appendChild(b);
   });
-  FE_NODES.forEach(n => {
-    const [x, y, w, h] = n.b, on = n.id === feSel;
-    s += `<g class="m ours${on ? " sel" : ""}" data-fe="${n.id}" tabindex="0" role="button" aria-label="${esc(n.name)}">`;
+  FE_SHOW.forEach(([id, name]) => {
+    const b = el("button", { class: "pill", type: "button", "aria-pressed": String(fe.show === id) }, esc(name));
+    b.onclick = () => { fe.show = id; renderFe(); }; sh.appendChild(b);
+  });
+  const dot = s => `<svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" style="fill:${feDot[s]};stroke:var(--muted);stroke-width:${s === "later" || s === "stub" ? 1.4 : 0}"/></svg>`;
+  document.getElementById("fe-kinds").innerHTML =
+    Object.keys(FE_KIND).filter(k => FE_VIEWS[fe.view].edges.some(e => e.kind === k)).map(k => `<span>${lineSample(k)}${esc(FE_KIND[k])}</span>`).join("") +
+    Object.keys(FE_STATE).map(s => `<span>${dot(s)}${esc(FE_STATE[s])}</span>`).join("") +
+    `<span>faded, dashed = not there yet in the selected range</span>`;
+}
+function renderFe() {
+  const vw = FE_VIEWS[fe.view], NODE = Object.fromEntries(vw.nodes.map(n => [n.id, n])), feSel = fe.sel[fe.view];
+  const wsOn = vw.nodes.some(n => n.id.startsWith("ws-") && feOn(n));
+  const endOn = id => id === "workspaces" ? wsOn : feOn(NODE[id]);
+  const edgeOn = e => e.rail ? wsOn : endOn(e.from) && endOn(e.to);
+  const touches = e => e.from === feSel || e.to === feSel || (e.from === "workspaces" && feSel.startsWith("ws-"));
+  let s = `<defs>${Object.keys(FE_KIND).map(k => `<marker id="fm-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,1 L10,5 L0,9 z" class="mk-${k}"/></marker>`).join("")}</defs>`;
+  vw.zones.forEach(z => { s += `<g class="fe-zone k-${z.k}"><rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="14"/><text x="${z.anchor === "end" ? z.x + z.w - 14 : z.x + 14}" y="${z.ly || z.y + 19}"${z.anchor ? ` text-anchor="${z.anchor}"` : ""}>${esc(z.label)}</text></g>`; });
+  vw.edges.forEach(e => {
+    const on = edgeOn(e), hot = on && (e.rail ? feSel.startsWith("ws-") : touches(e));
+    s += `<path class="edge p-${e.kind}${on ? (hot ? " hot" : "") : " gone"}" d="${roundedPath(e.p)}"${e.rail || !on ? "" : ` marker-end="url(#fm-${e.kind})"`}/>`;
+  });
+  vw.nodes.forEach(n => {
+    const [x, y, w, h] = n.b, on = feOn(n), narrow = w < 100;
+    s += `<g class="m ours${n.id === feSel ? " sel" : ""}${on ? "" : " fe-off"}" data-fe="${n.id}" tabindex="0" role="button" aria-label="${esc(n.name)}, ${esc(FE_STATE[n.state])}">`;
     s += `<rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/><rect class="band" x="${x + 1}" y="${y + 1}" width="${w - 2}" height="5" rx="2" style="fill:var(--${n.color === "lime" ? "lime-ink" : n.color})"/>`;
-    s += `<text class="nm" x="${x + 12}" y="${y + 27}" style="font-size:${w < 140 ? 14.5 : 16}px">${esc(n.name)}</text>`;
+    s += `<text class="nm" x="${x + 12}" y="${y + 27}" style="font-size:${narrow ? 13 : w < 140 ? 14.5 : 16}px">${esc(n.name)}</text>`;
+    const [dx, dy] = narrow ? [x + w - 10, y + h - 10] : [x + w - 12, y + 18];
+    s += `<circle cx="${dx}" cy="${dy}" r="4.5" style="fill:${feDot[n.state]};stroke:var(--muted);stroke-width:${n.state === "later" || n.state === "stub" ? 1.4 : 0}"/>`;
+    if (!narrow && w >= 200) s += `<text class="ph" x="${dx - 9}" y="${dy + 3.5}" text-anchor="end">${esc(FE_STATE[n.state])}</text>`;
     const words = n.tech.split(" · "), lines = [];
     words.forEach(wd => { const last = lines[lines.length - 1]; if (last && (last + " · " + wd).length * 6.6 < w - 20) lines[lines.length - 1] = last + " · " + wd; else lines.push(wd); });
     lines.slice(0, Math.max(1, Math.floor((h - 34) / 15))).forEach((ln, i) => { s += `<text class="tc" x="${x + 12}" y="${y + 45 + i * 15}" style="font-size:10.5px">${esc(ln)}</text>`; });
     s += "</g>";
   });
   const svg = document.getElementById("fe-svg");
+  svg.setAttribute("viewBox", `0 0 ${vw.box[0]} ${vw.box[1]}`);
+  svg.setAttribute("aria-label", `Frontend structure, ${vw.name} view`);
   svg.innerHTML = s;
   svg.querySelectorAll("[data-fe]").forEach(g => {
-    const go = () => { feSel = g.dataset.fe; renderFe(); };
+    const go = () => { fe.sel[fe.view] = g.dataset.fe; renderFe(); };
     g.addEventListener("click", go);
     g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } });
   });
-  const n = FE[feSel], d = document.getElementById("fe-detail");
-  d.innerHTML = `<div class="eyebrow">Frontend · ${esc(n.stage)}</div><h3>${esc(n.name)}</h3><span class="tech">${esc(n.tech)}</span><p>${esc(n.about)}</p>`;
-  const links = FE_EDGES.filter(e => !e.rail && (e.from === feSel || e.to === feSel || (e.from === "workspaces" && feSel.startsWith("ws-"))));
+  renderFeControls();
+  const n = NODE[feSel], d = document.getElementById("fe-detail");
+  d.innerHTML = `<div class="eyebrow">${esc(vw.name)} · ${esc(FE_STATE[n.state])}${n.stage ? " · " + esc(n.stage) : ""}</div><h3>${esc(n.name)}</h3><span class="tech">${esc(n.tech)}</span>`;
+  if (n.now) { d.appendChild(el("div", { class: "eyebrow" }, "Now")); d.appendChild(el("p", {}, esc(n.now))); }
+  if (n.plan) { d.appendChild(el("div", { class: "eyebrow" }, feExists(n) ? "Next" : "Planned")); d.appendChild(el("p", {}, esc(n.plan))); }
+  const links = vw.edges.filter(e => !e.rail && touches(e));
   if (links.length) {
     d.appendChild(el("div", { class: "eyebrow" }, `Links (${links.length})`));
     const ul = el("ul", { class: "conns" });
     links.forEach(e => {
       const out = e.from === feSel || e.from === "workspaces", other = out ? e.to : e.from;
-      const li = el("li", {}, `<div class="conn-head"><span class="proto ${e.kind}">${e.kind === "http" ? "network" : "in the page"}</span><span class="conn-dir">${out ? "uses →" : "← used by"}</span></div><span class="conn-label">${esc(e.label)}</span>`);
-      const btn = el("button", { class: "link-btn", type: "button" }, esc(FE[other] ? FE[other].name : "all workspaces"));
-      btn.onclick = () => { if (FE[other]) { feSel = other; renderFe(); } };
+      const li = el("li", {}, `<div class="conn-head"><span class="proto ${e.kind}">${esc(FE_KIND[e.kind])}</span><span class="conn-dir">${out ? "uses →" : "← used by"}</span></div><span class="conn-label">${esc(e.label)}</span>`);
+      const btn = el("button", { class: "link-btn", type: "button" }, esc(NODE[other] ? NODE[other].name : "all workspaces"));
+      btn.onclick = () => { if (NODE[other]) { fe.sel[fe.view] = other; renderFe(); } };
       li.querySelector(".conn-head").appendChild(btn); ul.appendChild(li);
     });
     d.appendChild(ul);

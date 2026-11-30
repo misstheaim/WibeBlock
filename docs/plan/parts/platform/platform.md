@@ -12,7 +12,7 @@ The platform app and its UI kit, accounts and profiles, server-side storage of p
 | Feature | What it covers | Epics |
 |---|---|---|
 | [Foundation](foundation/foundation.md) | .NET solution, Aspire, conventions, OpenTelemetry; Terraform cloud deployment with release workflows | P-01, P-13 |
-| [Gateway](gateway/gateway.md) | YARP entry point: routing, JWT validation, rate limiting, later SignalR pass-through; not the BFF (D-34) | P-02 |
+| [Gateway](gateway/gateway.md) | YARP entry point for APIs: routing, JWT validation, rate limiting, later SignalR pass-through; not the BFF (D-34), not in front of Identity (D-43) | P-02 |
 | [Identity](identity/identity.md) | OpenIddict OIDC server for authentication only: Razor login pages, GitHub login, account security, tokens | P-03 |
 | [Core API](core-api/core-api.md) | Modular monolith: Accounts (P-19), Projects, Realtime (SignalR), Billing, Metering, Prompt Library, Notifications | P-04, P-06, P-09, P-10, P-11, P-12 |
 | [AI service](ai-service/ai-service.md) | AI Generation service: gRPC streaming, Anthropic SDK, fake provider | P-05 |
@@ -22,21 +22,24 @@ The platform app and its UI kit, accounts and profiles, server-side storage of p
 
 ## 3. Platform skeleton (Phase 0)
 
-The first milestone of the whole project (D-33): the platform app with a Studio stub, simple authentication, profile management and a basic UI, then the backend skeleton it talks to. **Frontend first**: API data is mocked with MSW and replaced when the backend exists, adjusting the frontend where the real API differs. Sign-in is not mocked: a fixed mock user stands in until P-18, which is built after Identity (D-39).
+The first milestone of the whole project (D-33): the platform app with a Studio stub, simple authentication, profile management and a basic UI, then the backend skeleton it talks to. **Frontend first**: API data is mocked with MSW until the backend exists, adjusting the frontend where the real API differs; the mocks then stay as a frontend mode with real sign-in (D-43). Sign-in is not mocked: a fixed mock user stands in until P-18, which is built after Identity (D-39).
 
 | Step | Epic (skeleton stories) | Result |
 |---|---|---|
 | 1 | [P-17](platform-app/epics/P-17-ui-foundation.md) UI foundation (US-1…US-4) | `packages/ui` with light/dark tokens and base components |
 | 2 | [P-08](platform-app/epics/P-08-platform-app-shell.md) Platform app shell (US-1…US-4, US-6) | Server-rendered app: layouts, dashboard placeholder, editor stub, loading and error states, mocked backend |
 | 3 | [P-19](platform-app/epics/P-19-profile-and-account.md) Profile & account (US-1, US-2, US-4) | Profile, display name, account page, against mocks with a fixed mock user |
-| 4 | [P-01](foundation/epics/P-01-backend-foundation.md) Backend foundation | Aspire AppHost, OTel, Core API with the Accounts schema, Postgres, Redis |
-| 5 | [P-03](identity/epics/P-03-identity-service.md) Identity service | Razor login, sign-up, reset, GitHub, account security, tokens |
-| 6 | [P-02](gateway/epics/P-02-gateway.md) Gateway | Routing, JWT at the edge, rate limits |
-| 7 | [P-18](platform-app/epics/P-18-bff-authentication.md) BFF authentication | Sign in/out through Identity; sessions in Redis; `/api/*` forwarding |
-| 8 | P-19 US-5, US-6 | Accounts module live, mocks switched off: the skeleton runs end to end |
-| 9 | P-08 US-5, P-19 US-3, P-17 US-5 | Light/dark switch without a flash, the mode saved to the profile, Storybook for the kit (moved after the backend, D-40) |
+| 4 | [P-01](foundation/epics/P-01-backend-foundation.md) Backend foundation | C# Aspire AppHost, OTel, Core API with one project per module and the Accounts schema, OpenAPI + Scalar, Postgres, migration worker |
+| 5 | [P-03](identity/epics/P-03-identity-service.md) Identity service | Own database and migration worker; Razor sign-up, sign-in, reset, GitHub, account security; signed JWTs with profile claims; Scalar signs in through it |
+| 6 | [P-02](gateway/epics/P-02-gateway.md) Gateway | APIs only: routing to the Core API, JWT at the edge, rate limits |
+| 7 | P-19 US-5 | Accounts module live, tried in Scalar through the Gateway |
+| 8 | [P-18](platform-app/epics/P-18-bff-authentication.md) BFF authentication | Sign in/out through Identity (reached directly); Redis in the AppHost for sessions; `/api/*` forwarding |
+| 9 | P-19 US-6 | The real API by default, the mocks kept as a frontend mode with real sign-in: the skeleton runs end to end |
+| 10 | P-08 US-5, P-19 US-3, P-17 US-5 | Light/dark switch without a flash, the mode saved to the profile, Storybook for the kit (moved after the backend, D-40) |
 
-The landing page (P-20) moved to Phase 4 (D-39).
+Steps 4 to 9 are the **backend skeleton** (D-43). It is done when `aspire run` starts everything and a user signs up, signs in through the platform app (email or GitHub) and uses the profile and account pages on the real backend, visible as one trace in the Aspire dashboard.
+
+The landing page (P-20) is unscheduled (D-39, D-43).
 
 Platform user stories carry stage tags like Studio ones (D-33): `[skeleton]` (Phase 0), `[foundation]` (Phase 2), `[connected]` (Phase 3), `[later]` (Phase 4 and beyond). After the skeleton the Studio alpha follows, and the platform track continues with P-04 in Phase 2.
 
@@ -64,7 +67,7 @@ Platform user stories carry stage tags like Studio ones (D-33): `[skeleton]` (Ph
 
 ## 5. Request flows
 
-**Sign-in (D-34):** `browser → platform app (BFF) → redirect to Identity (Razor login, or GitHub) → callback to the platform app → code exchanged for tokens → tokens kept in the server session (Redis) → browser gets an httpOnly session cookie`. Page data: `platform app loader → Gateway (JWT check) → Core API (JWT check) → module`. Browser calls: `browser → platform app /api/* (token attached) → Gateway → service`. In Phase 0 before the backend exists: MSW instead of the Gateway and a fixed mock user instead of sign-in (D-33, D-39).
+**Sign-in (D-34):** `browser → platform app (BFF) → redirect to Identity (Razor login, or GitHub) → callback to the platform app → code exchanged for tokens → tokens kept in the server session (Redis) → browser gets an httpOnly session cookie`. The browser and the platform app's server reach Identity directly at its issuer URL, never through the Gateway (D-43). Page data: `platform app loader → Gateway (JWT check) → Core API (JWT check) → module`. Browser calls: `browser → platform app /api/* (token attached) → Gateway → service`. In Phase 0 before the backend exists: MSW instead of the Gateway and a fixed mock user instead of sign-in (D-33, D-39).
 
 **Interactive generation:** `Studio (in the platform app, through its BFF) → Gateway → Core API (quota, create Generation) → gRPC stream → AI Generation → Claude → tokens stream back → SignalR → Studio; Core API stores body, writes outbox event generation.completed`
 
@@ -77,5 +80,6 @@ Platform user stories carry stage tags like Studio ones (D-33): `[skeleton]` (Ph
 ## 6. Running locally and in the cloud
 
 - **Frontend only (Phase 0, steps 1–3):** `pnpm` scripts from the repo root with MSW; no Docker or .NET needed.
+- **Frontend mode (from P-19 US-6, D-43):** the AppHost starts only Identity, Postgres, Redis and Mailpit plus the platform app with API mocks: real sign-in, mocked API, no Core API or Gateway.
 - **Aspire AppHost** orchestrates every service (including Node and the platform app's dev server) and the containers; OTel dashboard included. **kind/k3d** with Helm charts for deployment exercises (L-08).
 - **Cloud (P-13), cheapest first:** Terraform state + Key Vault + Blob (~€1/mo) → Static Web Apps for the landing page (free; the platform app runs as a Node container, D-26) → PostgreSQL burstable (~€15/mo, stoppable) → AKS free control plane + 1 small node (~€35/mo running, stop when idle) → Service Bus Standard (~€10/mo) / Aura Free → Functions on a consumption plan (free grant covers this load) → Kafka only after L-12. Container Apps is skipped on purpose (D-09).
