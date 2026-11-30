@@ -35,7 +35,7 @@ You do **not**:
 - Create tickets, branches, commits or PRs.
 - Use `decompose-feature`.
 
-An epic holds the **design**: goal, scope and boundaries, concepts and data model at the level of fields and relationships, user-visible behaviour and UX, contracts between components (what crosses the boundary, not its exact shape), the options for hard technical choices with trade-offs, risks, and what "done" looks like. When one option is clearly right, recommend it and say why. When the choice is a good learning decision, leave it open for the implementation session and say what to weigh.
+An epic holds the **design**: goal, scope and boundaries, concepts and data model at the level of fields and relationships, user-visible behaviour and UX, contracts between components (what crosses the boundary, not its exact shape), the options for hard technical choices with trade-offs, risks, and what "done" looks like. Write down the option the owner chose and why. When a choice is left open for the implementation session, name the best-practice and the learning option and what to weigh.
 
 ## 1. Prepare
 
@@ -49,7 +49,8 @@ An epic holds the **design**: goal, scope and boundaries, concepts and data mode
 Repeat until the owner agrees the part is final:
 
 - **Listen first.** Let the owner describe their vision in their own words. Ask about anything unclear before proposing.
-- **Propose solutions.** For each open topic: the options that make sense, their concrete trade-offs for WibeBlock (not generic ones), and your recommendation. Use references to real products or docs when they help; you may search the web for current best practices, and cite what you used.
+- **Propose solutions.** For each open topic: the options that make sense and their concrete pros and cons for WibeBlock (not generic ones). Use references to real products or docs when they help; you may search the web for current best practices, and cite what you used.
+- **Best practice and learning.** When analysing an approach, always try to find the one that best fits the solution; if several options fit, suggest all of them. Mention alternatives when you think they are worth it (there may be none). Analyse each option and alternative against best practice and the learning purpose, and mark it **BP** (best practice) or **Learning**. When the owner describes an idea, say whether it goes against best practice and how good it is for the learning path. The owner decides.
 - **Push back** when an idea, or the existing plan, is weak: say why and what you'd do instead. Then let the owner decide.
 - **Batch questions** and keep each round focused on a few topics, so the discussion moves.
 - **Keep a running list** of what's agreed and what's still open, and show it now and then, so nothing gets lost in a long session.
