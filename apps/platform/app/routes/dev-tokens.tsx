@@ -27,8 +27,18 @@ import {
   DialogFooter,
   DialogClose,
   toast,
+  Badge,
 } from "@wibeblock/ui";
-import { File, List, LogOut, Plus, Trash, User } from "lucide-react";
+import {
+  Check,
+  File,
+  List,
+  LogOut,
+  Plus,
+  Trash,
+  TriangleAlert,
+  User,
+} from "lucide-react";
 import { useState } from "react";
 
 export function meta() {
@@ -374,6 +384,18 @@ export default function DevTokens() {
           >
             Error toast
           </Button>
+        </div>
+      </section>
+      <section className="flex flex-col gap-6 rounded-xl border border-border bg-card p-6 text-card-foreground shadow-md">
+        <h2 className="text-lg font-semibold">Badge</h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <Badge>Neutral</Badge>
+          <Badge tone="success">
+            <Check /> Verified
+          </Badge>
+          <Badge tone="warning">
+            <TriangleAlert /> Not verified
+          </Badge>
         </div>
       </section>
     </main>

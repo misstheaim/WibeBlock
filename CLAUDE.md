@@ -69,4 +69,4 @@ Phase 0, the platform skeleton (D-33). What exists:
 - `apps/platform`: the React Router v8 frontend (P-08, P-19), against MSW mocks, with no sign-in yet;
 - `apps/studio` + `packages/studio`: a stub until the Studio alpha.
 
-Next comes P-19 US-4 (the account page), then the backend skeleton (P-01, P-03, P-02), then sign-in (P-18). The light/dark switch and Storybook come last (D-40).
+The frontend against mocks is done (P-19 US-4 was the last story). Next comes the backend skeleton (D-43): P-01, P-03, P-02, P-19 US-5, then sign-in (P-18) and P-19 US-6. The light/dark switch and Storybook come last (D-40).

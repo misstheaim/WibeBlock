@@ -27,3 +27,22 @@ export const mockProfile: Profile = {
   createdAt: "2026-10-30T09:15:00Z",
   updatedAt: "2026-11-10T17:20:00Z",
 };
+
+export type SignInProvider = "password" | "github";
+
+/**
+ * `GET /identity/account`: the signed-in user's credentials. This is Identity's
+ * data, not the Core API profile (D-34: Identity owns credentials). The real
+ * endpoint is decided in P-03 US-5 / P-18 and aligned in P-19 US-6.
+ */
+export type IdentityAccount = {
+  email: string;
+  emailVerified: boolean;
+  logins: { provider: SignInProvider }[];
+};
+
+export const mockIdentityAccount: IdentityAccount = {
+  email: mockProfile.email,
+  emailVerified: true,
+  logins: [{ provider: "password" }],
+};

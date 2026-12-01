@@ -11,3 +11,4 @@ export * from "./components/dropdown-menu";
 export * from "./components/avatar";
 export * from "./components/dialog";
 export * from "./components/toast";
+export * from "./components/badge";

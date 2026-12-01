@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@wibeblock/ui";
-import { User } from "lucide-react";
+import { ShieldCheck, User } from "lucide-react";
 import { Link } from "react-router";
 import type { Profile } from "~/lib/accounts.server";
 
@@ -28,6 +28,11 @@ export function UserMenu({ profile }: { profile: Profile }) {
         <DropdownMenuItem asChild>
           <Link to="/profile">
             <User /> Profile
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link to="/account">
+            <ShieldCheck /> Account
           </Link>
         </DropdownMenuItem>
       </DropdownMenuContent>

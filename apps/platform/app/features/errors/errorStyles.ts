@@ -10,3 +10,8 @@ export const errorViewStyles = {
 export const errorPageStyles = {
   page: "flex min-h-screen flex-col",
 };
+
+export const loadErrorStyles = {
+  root: "flex flex-col items-start gap-3 rounded-lg border border-border p-4",
+  message: "text-sm text-muted-foreground",
+};
