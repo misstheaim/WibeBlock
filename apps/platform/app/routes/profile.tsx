@@ -2,7 +2,6 @@ import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-  Button,
   Skeleton,
   toast,
 } from "@wibeblock/ui";
@@ -13,10 +12,11 @@ import {
   type Profile as ProfileData,
 } from "~/lib/accounts.server";
 import { Suspense, useEffect } from "react";
-import { Await, data, useAsyncError, useRevalidator } from "react-router";
+import { Await, data } from "react-router";
 import { ProfileForm, profileUpdateSchema } from "~/features/account";
 import * as z from "zod";
 import { ApiError } from "~/lib/api.server";
+import { LoadError } from "~/features/errors/LoadError";
 
 export function meta() {
   return [{ title: "Profile - WibeBlock" }];
@@ -82,7 +82,10 @@ export default function Profile({
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 p-8">
       <h1 className="text-2xl font-semibold">Profile</h1>
       <Suspense fallback={<ProfileSkeleton />}>
-        <Await resolve={loaderData.profile} errorElement={<ProfileError />}>
+        <Await
+          resolve={loaderData.profile}
+          errorElement={<LoadError message="We couldn't load your profile(" />}
+        >
           {(profile) => (
             <>
               <ProfileDetails profile={profile} />
@@ -127,30 +130,6 @@ function ProfileSkeleton() {
         <Skeleton className="h-4 w-56" />
         <Skeleton className="h-4 w-36" />
       </div>
-    </div>
-  );
-}
-
-function ProfileError() {
-  const { revalidate, state } = useRevalidator();
-  const error = useAsyncError();
-  console.error(error);
-
-  return (
-    <div
-      className="flex flex-col items-start gap-3 rounded-lg border border-border p-4"
-      role="alert"
-    >
-      <p className="text-sm text-muted-foreground">
-        We couldn't load your profile(
-      </p>
-      <Button
-        intent="secondary"
-        onClick={() => revalidate()}
-        loading={state === "loading"}
-      >
-        Try again
-      </Button>
     </div>
   );
 }

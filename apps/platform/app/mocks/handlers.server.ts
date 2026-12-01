@@ -1,6 +1,10 @@
 import { http, HttpResponse } from "msw";
 
-import { mockProfile, type Profile } from "./fixtures.server.ts";
+import {
+  mockIdentityAccount,
+  mockProfile,
+  type Profile,
+} from "./fixtures.server.ts";
 import {
   validationProblem,
   withScenario,
@@ -17,7 +21,8 @@ const reservedNames = ["admin"];
 
 /**
  * Every mocked endpoint. Paths are the Gateway's (P-02): the Core API's
- * Accounts module lives under `/accounts`. Mock only what a screen uses, and
+ * Accounts module lives under `/accounts`; `/identity` stands in for Identity
+ * (P-03), which owns credentials (D-34). Mock only what a screen uses, and
  * wrap each resolver with `mock` so the scenario applies to it.
  */
 export function createHandlers(baseUrl: string, scenario: Scenario) {
@@ -58,6 +63,13 @@ export function createHandlers(baseUrl: string, scenario: Scenario) {
 
         return HttpResponse.json(profile);
       }),
+    ),
+
+    // Stands in for Identity (P-03), served on the same base URL until P-03
+    // decides the real address.
+    http.get(
+      `${baseUrl}/identity/account`,
+      mock(() => HttpResponse.json(mockIdentityAccount)),
     ),
   ];
 }

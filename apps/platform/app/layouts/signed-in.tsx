@@ -53,6 +53,16 @@ export default function SignedInLayout({ loaderData }: Route.ComponentProps) {
           >
             Dev tokens
           </NavLink>
+          <NavLink
+            to="/dev/errors"
+            className={({ isActive }) =>
+              isActive
+                ? "rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground"
+                : "rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+            }
+          >
+            Dev errors
+          </NavLink>
         </nav>
         <div className="ml-auto flex items-center gap-3">
           <UserMenu profile={loaderData.profile} />

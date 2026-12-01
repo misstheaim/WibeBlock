@@ -13,6 +13,7 @@ export default [
       route("dev/tokens", "routes/dev-tokens.tsx"),
       route("profile", "routes/profile.tsx"),
       route("dev/errors", "routes/dev-errors.tsx"),
+      route("account", "routes/account.tsx"),
       route("*", "routes/not-found.tsx"),
     ]),
   ]),
