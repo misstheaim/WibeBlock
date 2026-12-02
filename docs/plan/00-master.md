@@ -31,7 +31,7 @@ WibeBlock lets developers and non-developers build web applications with AI **wi
 Two purposes, equally important:
 
 1. **Product:** a polished, beautiful tool that is pleasant for both audiences.
-2. **Learning:** the backend is a vehicle to learn modern platform technologies (.NET, gRPC, RabbitMQ / Azure Service Bus, Kafka, Neo4j, Kubernetes, observability, testing, a little Go…). Each technology must have a real job in the system, but it does not need to be the "optimal" choice for the product's load.
+2. **Learning:** the backend is a vehicle to learn modern platform technologies (.NET, gRPC, RabbitMQ / Azure Service Bus, Kafka, Neo4j, Kubernetes, observability, testing, a little Go…). Each technology must have a real job in the system, but it does not need to be the "optimal" choice for the product's load. When a feature needs new database work, consider writing it in plain SQL on Postgres (Npgsql or Dapper) instead of EF Core, to learn the engine (D-44).
 
 ## 2. Product principles
 
@@ -131,7 +131,7 @@ The repo root is the pnpm workspace with a version catalog (+ Turborepo if build
 | **2. Studio MVP ∥ Platform foundation** | The full local loop up to Compact: theme studio, knowledge base, history panel, run preview, Compact; minimal logic canvas (optional). | Projects module, real project dashboard, the rest of the foundation (Azurite, module boundaries, backend diagnostics page, Google login). | `[MVP]` stories of the alpha epics + S-32, S-21, S-06, S-13, S-25 · P-04, `[foundation]` stories of P-01, P-03, P-08 |
 | **3. Studio v1 ∥ Platform connected** | AI themes, global prompt bar, logic v1, prompt library, Developer panels, snapshots, assets, Claude Code, onboarding. | AI Generation service, realtime, Export service, the real Studio in the platform app, platform adapters, Local import/export. | S-20, S-22, S-08, S-24, S-16, S-26, S-28, S-10, S-29 · P-05, P-06, P-07, P-16, `[connected]` stories of P-02, P-03, P-08 |
 | **4. Product features** | — | Account extras (BYO keys, plan and usage, data export), plans, billing (Stripe test mode), metering, notifications. All still local. | P-09, P-10, P-11, P-12, P-14 |
-| **5. Learning track** | — | Message bus + outbox, Design Graph, observability, load tests, chaos, service extraction, k8s maturity, serverless jobs. | L-01 … L-06, L-08, P-15 |
+| **5. Learning track** | — | Message bus + outbox, Design Graph, observability, load tests, Postgres performance and operations, chaos, service extraction, k8s maturity, serverless jobs. | L-01 … L-06, L-08, L-13, P-15 |
 | **6. Cloud deployment** | — | Terraform to Azure, cheapest first; stop/scale-to-zero by default. | P-13 |
 | **7. Later / garden** | Garden: other targets, framework porting, AI knowledge base, VS Code, browser-only, pro tools. | Mobile part, Kafka upgrade, collaboration, preview hosting, analytics store, AWS exercise. | S-17, S-27, S-23, S-11, S-12, S-30, M-01, M-02, M-03, L-07, L-09, L-10, L-11, L-12 |
 

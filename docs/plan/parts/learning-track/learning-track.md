@@ -14,7 +14,8 @@
 | [Analytics](analytics/analytics.md) | ClickHouse / ADX fed from Kafka (after L-12) → usage and prompt metrics | L-07 |
 | [Collaboration](collaboration/collaboration.md) | SignalR + Yjs → multi-user editing | L-09 |
 | [Multi-cloud](multi-cloud/multi-cloud.md) | AWS (EKS/RDS) → migrate one service as an exercise | L-11 |
+| [Databases](databases/databases.md) | Postgres internals → the platform's databases measured, tuned, monitored and recoverable; a Postgres vs SQL Server comparison | L-13 |
 
 ## Suggested order
 
-L-08 (local k8s, needed to practise everything else) → L-01 (message bus) → L-03 (observability) → L-02 (Design Graph) → L-04 (load) → L-05 (chaos) → L-06 (extraction) → later L-12 (Kafka), L-07, L-09, L-10, L-11.
+L-08 (local k8s, needed to practise everything else) → L-01 (message bus) → L-03 (observability) → L-02 (Design Graph) → L-04 (load) → L-13 (Postgres) → L-05 (chaos) → L-06 (extraction) → later L-12 (Kafka), L-07, L-09, L-10, L-11.

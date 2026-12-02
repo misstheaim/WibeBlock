@@ -823,7 +823,7 @@ const MODULES = [
   { id: "export", name: "Export", tech: "Node · packages/core", b: [650, 740, 230, 80], kind: "ours", color: "red", phase: 3, views: "platform", zone: "Kubernetes · services",
     about: "Runs the same codegen as the Runner, on the server, and delivers the result as a zip download or a new GitHub repository.", epics: ["P-07"] },
   { id: "postgres", name: "PostgreSQL", tech: "EF Core · JSONB", b: [40, 900, 210, 70], kind: "store", color: "brown", phase: 0, views: "platform", zone: "Kubernetes · data",
-    about: "Store of record, one database per service (D-43): identity for Identity's users, logins and OpenIddict data; coreapi with one schema per module (profiles, projects as JSONB documents with the same schema as the Local JSON, versions, billing, metering, outbox). Each service's migration worker applies its migrations before the service starts. One Postgres server locally.", epics: ["P-01", "P-03", "P-19", "P-04"] },
+    about: "Store of record, one database per service (D-43): identity for Identity's users, logins and OpenIddict data; coreapi with one schema per module (profiles, projects as JSONB documents with the same schema as the Local JSON, versions, billing, metering, outbox). Each service's migration worker applies its migrations before the service starts. One Postgres server locally.", epics: ["P-01", "P-03", "P-19", "P-04", "L-13"] },
   { id: "redis", name: "Redis", tech: "sessions · cache · backplane", b: [270, 900, 150, 70], kind: "store", color: "brown", phase: 0, views: "platform", zone: "Kubernetes · data",
     about: "The platform app's server-side sessions, from the first sign-in story (P-18, Phase 0); then cache, shared rate-limit counters, the SignalR backplane (so several Core API instances can push to the same user) and distributed locks.", epics: ["P-18", "P-02", "P-06"] },
   { id: "bus", name: "Message bus", tech: "RabbitMQ · Service Bus", b: [450, 900, 190, 70], kind: "store", color: "brown", phase: 5, views: "platform", zone: "Kubernetes · data",
@@ -977,7 +977,8 @@ const FEATURES = [
   { id: "kubernetes", part: "learning", name: "Kubernetes", path: "learning-track/kubernetes", about: "Helm, KEDA, Argo CD locally in kind; preview hosting." },
   { id: "analytics", part: "learning", name: "Analytics", path: "learning-track/analytics", about: "ClickHouse fed from Kafka (after the Kafka upgrade)." },
   { id: "collaboration", part: "learning", name: "Collaboration", path: "learning-track/collaboration", about: "Yjs + SignalR multi-user editing." },
-  { id: "multi-cloud", part: "learning", name: "Multi-cloud", path: "learning-track/multi-cloud", about: "Move one service to AWS as an exercise." }
+  { id: "multi-cloud", part: "learning", name: "Multi-cloud", path: "learning-track/multi-cloud", about: "Move one service to AWS as an exercise." },
+  { id: "databases", part: "learning", name: "Databases", path: "learning-track/databases", about: "Postgres internals applied to the platform's databases: slow queries, indexes, metrics, pooling, recovery; a Postgres vs SQL Server comparison." }
 ];
 // status: planned | draft | ready | progress | done
 const EPICS = [
@@ -1047,7 +1048,8 @@ const EPICS = [
   ["L-09","Real-time collaboration","collaboration",7,["P-06","P-08"],"Yjs documents, presence and cursors, permissions."],
   ["L-10","Preview hosting","kubernetes",7,["P-07","L-08"],"Build exported projects and host each under its own subdomain; optional Go builder or operator (D-17)."],
   ["L-11","AWS migration exercise","multi-cloud",7,["P-13"],"Move one service to EKS, compare costs."],
-  ["L-12","Kafka upgrade","events",7,["L-01","L-02"],"Kafka for event streams: topics, partition keys, projections and analytics read from Kafka, replay; work queues stay on the bus."]
+  ["L-12","Kafka upgrade","events",7,["L-01","L-02"],"Kafka for event streams: topics, partition keys, projections and analytics read from Kafka, replay; work queues stay on the bus."],
+  ["L-13","Postgres performance & operations","databases",5,["P-04","L-03","L-04"],"MVCC, planner, indexes and locking applied to the platform: measured fixes, safe migrations, conventions, metrics, pooling, recovery runbook, Postgres vs SQL Server comparison."]
 ].map(([id, name, feature, phase, deps, summary, status = "planned", stages = ""]) => ({ id, name, feature, phase, deps, summary, status, stages }));
 const PHASES = [
   [0, "Platform skeleton", "Frontend first against MSW mocks: UI kit with light and dark, platform app shell with a Studio stub, profile. Then the backend skeleton (D-43): Aspire AppHost with Postgres and the Core API, Identity, the Gateway, the Accounts module; then BFF sign-in against Identity, and the real API by default with the mocks kept as a frontend mode. Done when aspire run starts it all and a user signs in and edits their profile end to end."],

@@ -64,7 +64,7 @@ Don't write epic files while topics they depend on are still open. Recording an 
 Once the owner agrees:
 
 1. Update the part doc and feature docs (features, design notes, epic tables with links and one-line summaries).
-2. Write each epic from the template, `Status: draft`. Be concrete about behaviour and acceptance, abstract about implementation. Cross-link dependencies by relative path. For platform and learning-track epics, fill "Learning notes": the concepts the owner will meet, in a sensible order, and good reference material (official docs first).
+2. Write each epic from the template, `Status: draft`. Be concrete about behaviour and acceptance, abstract about implementation. Cross-link dependencies by relative path. For platform and learning-track epics, fill "Learning notes": the concepts the owner will meet, in a sensible order, and good reference material (official docs first). Before writing them, **check the market**: search the web for what companies currently expect from a backend developer with that technology (job postings, hiring guides, training curricula, roadmaps), add the topics that fit the epic's scope (name the ones that don't and where they belong), check that every reference link loads, and add a dated one-line "Market check" with what you found. Say which parts come from sources and which from your own knowledge.
 3. Write the user stories (see below).
 4. Add or supersede decisions in `decisions.md` (next `D-nn`, context → decision → consequences); update the master plan (roadmap, concepts, open questions) and any other part the changes affect.
 5. Ask the owner to review; apply changes; set agreed epics to `Status: ready`.

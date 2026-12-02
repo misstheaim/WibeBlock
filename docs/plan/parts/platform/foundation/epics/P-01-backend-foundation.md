@@ -1,6 +1,6 @@
 # P-01 — Backend foundation
 
-> Part: Platform · Phase: 0, 2 · Stages: skeleton, foundation · Depends on: — (comes after the frontend skeleton epics, D-33) · Status: ready
+> Part: Platform · Phase: 0, 2 · Stages: skeleton, foundation · Depends on: — (comes after the frontend skeleton epics, D-33) · Status: in progress
 
 ## Goal
 The .NET side gets its skeleton: a solution in `backend/`, an **Aspire** AppHost that starts every service and container with one command (including the platform app's dev server), shared service defaults with **OpenTelemetry** from the first line (D-10), and a **Core API** shaped as a modular monolith with its first module (Accounts, P-19) on EF Core and Postgres, described by OpenAPI and explorable in **Scalar**. After this epic, every later service is "add a project, register it in the AppHost". It is the first epic of the backend skeleton step (D-43).
@@ -16,19 +16,20 @@ The .NET side gets its skeleton: a solution in `backend/`, an **Aspire** AppHost
 - **Database per service, schema per module** (D-43): the Core API owns the `coreapi` database with one schema per module; Identity owns its own `identity` database (P-03). Locally both live on one Postgres container.
 - **Migration worker**: a small project the AppHost runs before the Core API; it applies every module's pending migrations and exits, and the Core API waits for it. Each service with a database has its own worker (D-43).
 - **Local data**: Postgres runs as a container with a named volume, so data survives restarts; a reset wipes it deliberately.
-- **Mixed mode**: while the platform app still has MSW mocks (D-33), requests without a mock handler pass through to the real API, so a new real endpoint is used as soon as it exists.
+- **Mocks and the AppHost**: `pnpm dev:platform` runs the platform app with its MSW mocks (D-33); under the AppHost the mocks are off and every request goes to the real Core API, so a page whose endpoint doesn't exist yet shows its error state until it does. P-19 US-6 adds the frontend mode (mocks with real sign-in) as an AppHost setting.
 
 ## User stories
 - **US-1** `[skeleton]` As a developer, I can start the whole platform with one command, so that working on it is as easy as the Studio.
-  - Acceptance: `aspire run` starts Postgres, the Core API's migration worker, the Core API and the platform app's dev server; the Aspire dashboard lists them with their state and health; stopping the AppHost stops them all; the platform app keeps its mocks, and a request without a mock handler reaches the real Core API; `pnpm dev:platform` alone still works as before; `docs/development.md` lists the prerequisites (.NET SDK, Aspire CLI, Docker, the trusted .NET dev certificate) and the command.
-  - Notes: Identity, Mailpit and their worker come with P-03, the Gateway with P-02, Redis with P-18; there is no mock login server (D-39).
+  - Acceptance: `aspire run` starts Postgres, the Core API and the platform app's dev server; the Aspire dashboard lists them with their state and health; stopping the AppHost stops them all; under the AppHost the platform app runs without mocks and its requests reach the Core API; `pnpm dev:platform` alone still works as before, with its mocks; `docs/development.md` lists the prerequisites (.NET SDK, Aspire CLI, Docker, the trusted .NET dev certificate) and the command.
+  - Notes: the first backend story: it creates the solution, an empty Core API host and ServiceDefaults; US-3 adds the module pattern and the .NET checks. The Core API's migration worker comes with US-4, when there is a schema to migrate. Identity, Mailpit and their worker come with P-03, the Gateway with P-02, Redis with P-18; there is no mock login server (D-39).
 - **US-2** `[skeleton]` As a developer, I can follow a request through the backend in the dashboard, so that I understand and debug the system from day one.
   - Acceptance: calling a Core API endpoint from Scalar shows one trace spanning the Core API and its Postgres query; the platform app's server spans appear in the same dashboard; logs are structured and linked to their trace; basic metrics (request rate, duration, errors) are visible per service; health and liveness endpoints exist in development.
   - Notes: the trace from the platform app through the Core API to Postgres is checked in P-19 US-6, when the profile runs on the real API; the diagnostics page that shows it earlier is US-7 (D-43). The platform app (Node) needs the OpenTelemetry Node SDK pointed at the dashboard's OTLP endpoint, which Aspire passes as configuration.
 - **US-3** `[skeleton]` As a developer, I can add a Core API module by following one documented pattern, so that modules stay consistent and separate.
-  - Acceptance: the Core API host loads module projects that each register their own endpoints, services and `DbContext`; the Accounts module is the first (empty endpoints are enough here; P-19 fills it); the OpenAPI document lists the modules' endpoints and Scalar shows it in development; the module conventions (projects, vertical slices, naming, what is public) and the .NET code style and checks (`.editorconfig`, nullable reference types, warnings as errors, central package versions, `dotnet format`) are written down, and the checks run next to the pnpm ones in `docs/development.md`.
+  - Acceptance: the Core API host loads module projects that each register their own endpoints and services; the Accounts module is the first (empty endpoints are enough here; P-19 fills it); the OpenAPI document lists the modules' endpoints and Scalar shows it in development; the module conventions (projects, vertical slices, naming, what is public) and the .NET code style and checks (`.editorconfig`, nullable reference types, warnings as errors, central package versions, `dotnet format`) are written down, and the checks run next to the pnpm ones in `docs/development.md`.
+  - Notes: builds on the solution and the Core API host from US-1. Each module's `DbContext` arrives with US-4, when there is a schema to migrate.
 - **US-4** `[skeleton]` As a developer, each module's database schema is created and updated automatically on my machine, so that I never run migrations by hand during development.
-  - Acceptance: each module has its own schema and migrations in the `coreapi` database; `aspire run` starts the migration worker first, and the Core API serves traffic only after it has finished; a failed migration stops the start with a clear error in the dashboard; data persists across restarts; a documented command resets local data.
+  - Acceptance: each module registers its own `DbContext` and has its own schema and migrations in the `coreapi` database; `aspire run` starts the migration worker first, and the Core API serves traffic only after it has finished; a failed migration stops the start with a clear error in the dashboard; data persists across restarts; a documented command resets local data.
 - **US-5** `[foundation]` As a developer, I have local blob storage and the conventions for using it, so that Projects (P-04) can store assets and exports.
   - Acceptance: Azurite runs in the AppHost with a volume; a service can reach it by name through configuration; the Aspire dashboard shows it.
 - **US-6** `[foundation]` As a developer, modules cannot reach into each other's internals, so that the monolith can later be split (L-06).
@@ -53,7 +54,7 @@ Concepts in a sensible order:
 2. **OpenTelemetry**: traces, spans, context propagation (W3C `traceparent`), metrics, logs; auto-instrumentation in .NET and Node; OTLP.
 3. **ASP.NET Core hosting**: the generic host, configuration sources, dependency injection, health checks.
 4. **Modular monolith**: module boundaries, vertical slices, in-process events, why one `DbContext` per module, database per service vs schema per module.
-5. **EF Core migrations** and how to run them safely across environments (a migration worker now, a Kubernetes Job later).
+5. **EF Core migrations** and how to run them safely across environments (a migration worker now, a Kubernetes Job later). Postgres differences met here (identifier case and naming, schemas and `search_path`, types) start the Postgres vs SQL Server comparison of L-13 (D-44).
 6. **OpenAPI** in ASP.NET Core and the Scalar explorer.
 7. **.NET code quality**: `.editorconfig`, analyzers, nullable reference types, central package management.
 
@@ -64,8 +65,8 @@ An architecture test (e.g. NetArchTest or ArchUnitNET) that fails when a module 
 
 ## Risks and open questions
 - **OpenTelemetry in the platform app's dev server**: the Node SDK must load before React Router's server code (a preload `--import` hook), which is fiddly under Vite; check that hot reload still works when Aspire starts the app.
-- **Two ways to run the frontend** (plain `pnpm` with mocks, and under Aspire): keep both working; the mock flag decides; P-19 US-6 turns this into the AppHost's frontend mode.
-- **The dev certificate and Node**: the platform app's server doesn't trust the .NET dev certificate by itself; the AppHost must pass it (P-03, P-18 rely on this).
+- **Two ways to run the frontend** (plain `pnpm` with mocks, and under Aspire without them): keep both working; the AppHost sets `API_MOCKS=off`; P-19 US-6 adds the AppHost's frontend mode.
+- **The dev certificate and Node**: the platform app's server doesn't trust the .NET dev certificate by itself; under the AppHost, Aspire passes it to Node by default (`NODE_EXTRA_CA_CERTS`), so the platform app calls the Core API over HTTPS. Plain `pnpm dev:platform` has no such trust (P-03, P-18 rely on this).
 - Aspire evolves quickly (new CLI, renamed packages); follow the current docs, not older blog posts.
 
 ## Done when
