@@ -47,6 +47,7 @@ Lightweight decision log. Each entry: context → decision → consequences. Add
 | D-41 | The platform frontend's structure is the reference for the structure of generated projects | 2026-11-23 |
 | D-42 | Platform data stays on plain loaders; a client cache, if ever needed, is the TanStack Query hybrid with loaders | 2026-11-23 |
 | D-43 | Backend skeleton: Gateway for APIs only, Identity reached directly, signed JWTs, a database and migration worker per service, Redis with sessions, Scalar, mocks kept as a frontend mode, landing page unscheduled | 2026-11-30 |
+| D-44 | Postgres is learned as an engine in a learning-track epic (L-13) with real outcomes for the platform's databases; new database features consider plain SQL instead of EF Core | 2026-12-02 |
 
 ## D-01 Flex/grid block tree instead of free coordinates
 **Context.** IDEA.md described blocks as divs positioned "however the user likes". Absolute x/y coordinates export to non-responsive code that developers won't own.
@@ -301,6 +302,11 @@ Server loaders keep rendering the first page, `<Form>` keeps working without Jav
 - The first cross-service trace is checked in P-19 US-6; a backend diagnostics page that shows it earlier is a later story (P-01 US-7, foundation).
 - **The landing page (P-20) is unscheduled.**
 **Consequences.** Partly supersedes D-33 (the mocks are no longer thrown away), D-34 (sessions go straight to Redis, not memory first), D-39 (P-20 leaves Phase 4) and D-40 (P-19 US-5 comes before P-18, tried in Scalar). Resolves the token-encryption question in D-34 and P-03 US-6, the OIDC library and session-store questions in P-18, the explorer in P-19 US-5, and the mocks' fate in P-19 US-6. P-01 loses Redis and gains OpenAPI, Scalar, .NET checks and US-7; P-03 gains its own database and worker, the Scalar client and rate limits; P-18 US-6 becomes GitHub through the app. Kept for later: Google login, service clients, Azurite, enforced module boundaries, the diagnostics page, P-13.
+
+## D-44 Learning the Postgres engine: L-13, with outcomes for the platform's databases
+**Context.** The owner knows SQL Server and wants to understand the Postgres engine itself (how it works, which queries are good or bad) well enough to list its advantages and disadvantages against SQL Server. The plan used Postgres only through EF Core. A study-only epic would break P7 (every technology has a real job).
+**Decision.** A learning-track feature **Databases** with one epic, **L-13 Postgres performance & operations**, in Phase 5 after P-04, L-03 and L-04: each engine topic is applied to the platform's own databases (measured slow queries and fixes, indexes, database conventions, Postgres metrics, pooling, a backup and recovery runbook) and adds rows to a Postgres vs SQL Server comparison the owner writes. Differences met earlier (naming, schemas and types in P-01 US-4) start that comparison. **When a feature needs new database work, planning considers writing it in plain SQL on Postgres (Npgsql or Dapper) instead of EF Core**, for learning; EF Core stays the default for the modules' schemas and migrations. Candidates for a first such feature are listed in L-13.
+**Consequences.** The learning track's order gains L-13 after L-04; P-13 starts from L-13's runbook and pooling. Phase 0 is unchanged.
 
 ## Superseded ideas from IDEA.md
 - Claude Code subscription as an AI provider → D-05.

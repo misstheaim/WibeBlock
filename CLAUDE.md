@@ -41,6 +41,7 @@ Epic IDs: `S-nn` Studio, `M-nn` Mobile, `P-nn` Platform, `L-nn` Learning track. 
 - If the code, a new finding or the owner's request conflicts with the plan, say so and suggest updating the plan. Don't silently work around it, and don't treat the plan as a reason to refuse a better idea.
 - When a decision changes, update the affected docs at every level (master, part, feature, epic) and add or supersede an entry in `decisions.md`. Mark superseded decisions; don't delete them.
 - **When a ticket's work is done** (before the session-end git block, in the same branch), bring the plan in line with what was built. Update the epic where the implementation differs from it (a story split or changed, an approach replaced), and the higher levels and `decisions.md` if a decision changed. Set the epic's `Status`: `in progress` from its first merged ticket, `done` when all its stories are. Keep it short: the plan says what and why, not how the code does it.
+- **Epics and stories with a learning purpose** (written with `/plan-part` or not) are checked against the market first: search the web for what companies expect from that technology today, add what fits the scope, verify the reference links (details in the `plan-part` skill).
 - `IDEA.md` is the original idea draft, kept for history. The plan wins where they differ.
 
 ## Docs
@@ -67,6 +68,7 @@ Write each item as one or two lines in the file it belongs to. Don't describe wh
 Phase 0, the platform skeleton (D-33). What exists:
 - `packages/ui`: the UI kit (P-17);
 - `apps/platform`: the React Router v8 frontend (P-08, P-19), against MSW mocks, with no sign-in yet;
-- `apps/studio` + `packages/studio`: a stub until the Studio alpha.
+- `apps/studio` + `packages/studio`: a stub until the Studio alpha;
+- `backend/`: the Aspire AppHost with Postgres, an empty Core API and the platform app (P-01 US-1).
 
-The frontend against mocks is done (P-19 US-4 was the last story). Next comes the backend skeleton (D-43): P-01, P-03, P-02, P-19 US-5, then sign-in (P-18) and P-19 US-6. The light/dark switch and Storybook come last (D-40).
+The frontend against mocks is done (P-19 US-4 was the last story). The backend skeleton (D-43) has started: the rest of P-01 (US-3 next), then P-03, P-02, P-19 US-5, then sign-in (P-18) and P-19 US-6. The light/dark switch and Storybook come last (D-40).

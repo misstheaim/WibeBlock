@@ -8,7 +8,9 @@ labels: ""
 <!--
 One template for all ticket types. Title: `<epic> / US-n <short description>`, e.g. `P-17 / US-2 Palette and type scale`.
 Without an epic or story (a bug, a chore), use just the short description.
-Labels: `enhancement` for features, `bug` for bugs, `documentation` for docs-only work.
+Labels (at most three): one type, `enhancement` for features, `bug` for bugs, `documentation` for docs-only work;
+plus one or two areas: `frontend` (platform app, Studio UI, UI kit), `backend` (.NET services, APIs, databases),
+`infra` (Docker, Aspire, Kubernetes, Terraform, deployment), `tooling` (lint, format, build config, repo setup).
 Delete the guidance comments when filling it in; omit "Related" if empty.
 -->
 

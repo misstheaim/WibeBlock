@@ -57,7 +57,7 @@ Platform user stories carry stage tags like Studio ones (D-33): `[skeleton]` (Ph
 
 | Store | Used for | Local | Cloud |
 |---|---|---|---|
-| PostgreSQL | Store of record: identity, projects as JSONB, versions, billing, metering, outbox | Docker | Flexible Server, burstable |
+| PostgreSQL | Store of record: identity, projects as JSONB, versions, billing, metering, outbox; EF Core per module, plain SQL (Npgsql or Dapper) considered for each new database feature (D-44) | Docker | Flexible Server, burstable |
 | Redis | Platform app sessions, cache, rate limits, SignalR backplane, locks | Docker | Azure Cache (basic) or in AKS |
 | Blob | Assets, export zips | Azurite | Azure Blob |
 | Message bus | Async events and work queues (Learning track) | RabbitMQ (Docker; operator in kind) | Azure Service Bus (Standard) |

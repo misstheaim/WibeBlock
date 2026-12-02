@@ -14,6 +14,7 @@ apps/platform     @wibeblock/platform-app: React Router v8 framework mode, serve
 apps/studio       @wibeblock/studio-app: local host for the Studio
 packages/studio   @wibeblock/studio: the editor as a React package (a stub until the Studio alpha)
 packages/ui       @wibeblock/ui: the shared UI kit
+backend/          WibeBlock.slnx: Aspire AppHost, ServiceDefaults, Core API (.NET 10)
 docs/             the plan, this file, conventions.md
 ```
 
@@ -23,6 +24,14 @@ docs/             the plan, this file, conventions.md
 - From the root: `pnpm install`, then `pnpm dev` (every app in parallel, each prints its URL) or `pnpm dev:platform` / `pnpm dev:studio`.
 - **Platform settings:** copy `apps/platform/.env.example` to `.env` once; the file explains each variable. Shell values win, e.g. `$env:API_MOCK_SCENARIO = "slow"; pnpm dev:platform`. After editing `.env`, stop the dev server and start it again: Vite's own restart keeps the old values. A production build (`pnpm build`, then `pnpm start` in `apps/platform`) reads no `.env`, so set real environment variables. There is no sign-in until P-18; a fixed mock user stands in.
 - **Secrets** go in git-ignored `.env` files. Never commit API keys.
+
+### Backend (Aspire)
+
+- **Prerequisites (Windows):** WSL2 (`wsl --install --no-distribution` as admin, then restart), Docker Desktop on the WSL2 backend, the .NET 10 SDK, the Aspire CLI (`irm https://aspire.dev/install.ps1 | iex`) and the trusted dev certificate (`dotnet dev-certs https --trust`).
+- From `backend/`: `aspire run` starts Postgres, the Core API and the platform app's dev server, and prints the dashboard URL with its login token. Ctrl+C stops them all; Postgres data stays in its Docker volume.
+- Run .NET commands from `backend/`: `global.json` there pins the SDK and is only found from that folder down.
+- Under Aspire the platform app runs **without mocks** (`API_MOCKS=off`) against the Core API over HTTPS; Aspire makes Node trust the dev certificate. `pnpm dev:platform` alone keeps the mocks and has no such trust.
+- The Postgres password is generated once into the AppHost's user secrets (`dotnet user-secrets list --project src/AppHost`); losing it while the volume exists breaks the login, so reset both together.
 
 ## Checks
 
@@ -56,6 +65,7 @@ Hotfixes go the same way, starting from `master` (`hotfix/<desc>`, patch tag). N
 ### Tickets
 
 - Tickets are GitHub issues made from the one template ([.github/ISSUE_TEMPLATE/ticket.md](../.github/ISSUE_TEMPLATE/ticket.md)), each referencing its epic and story (`S-02 / US-1`).
+- Labels: one type (`enhancement`, `bug`, `documentation`) plus one or two areas (`frontend`, `backend`, `infra`, `tooling`), at most three in all.
 - Names use the issue number:
   - branch `feature/42-studio-package`
   - commit `feat(#42): add studio package` (Conventional Commits)
