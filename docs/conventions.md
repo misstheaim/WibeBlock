@@ -53,3 +53,20 @@ Rules for writing code here, in short. The code is the reference for details; th
 - Every boundary renders `ErrorView` with `describeError(error)` and sets the tab title in `meta({ error })`: with an error, only the `meta` functions up to the boundary route run.
 - Try each state: `/dev/errors?kind=500|503|404|render|flaky`, any unknown URL, `API_MOCK_SCENARIO=error` (root boundary) or `slow` (progress bar), `API_MOCKS=off` (unreachable).
 - Never point the dev server's `API_BASE_URL` at the dev server itself: its layout loader would call itself forever.
+
+## Backend (.NET)
+
+### Build settings and style
+
+- Shared settings live in `backend/Directory.Build.props` (target, nullable, warnings as errors, code style in the build); a `.csproj` keeps only what is its own. Package versions live only in `backend/Directory.Packages.props` (central package management); a `PackageReference` never has a `Version`.
+- `backend/.editorconfig` raises the chosen `IDE` rules to `warning`, so a style violation fails the build; `dotnet format` fixes most of them. It is not a root file: charset, line endings and indentation come from the repo root `.editorconfig`, and its `[*.cs]`-only section leaves Prettier untouched.
+- IDE0005 (unnecessary using) runs in the build only with `GenerateDocumentationFile`, which is why that is on and `CS1591` (missing XML comment) is off.
+
+### Core API modules
+
+- One class library per module, `CoreApi.<Module>` with the module name in the plural (`CoreApi.Accounts`), on `Microsoft.NET.Sdk` with a `FrameworkReference` to `Microsoft.AspNetCore.App`. Namespaces follow the project and folder.
+- A module's only public type is `<Module>Module`, with `Add<Module>Module(IHostApplicationBuilder)` and `Map<Module>Endpoints(IEndpointRouteBuilder)`. `Program.cs` calls both by name, with no assembly scanning; everything else in the module is `internal`.
+- The mapping method creates the module's route group (`/<module>` in lowercase, OpenAPI tag `<Module>`) and lists its slices.
+- Code is grouped by feature: `Features/<Slice>/` holds an `internal static class <Slice>Endpoint` (not named like its namespace) that maps its route on the module's group. The handler is a static method returning `TypedResults`. A response whose status isn't fixed by the return type (`ProblemHttpResult`) is declared with `.ProducesProblem(...)` / `.Produces<T>(...)`.
+- The host owns OpenAPI and Scalar, mapped in Development only; modules add only metadata (tags, responses).
+- Trap: an extension method is visible only where its namespace is imported. A route group is an `IEndpointRouteBuilder` too, so calling the module's own `Map<Module>Endpoints` on its group compiles and recurses until the stack overflows.

@@ -14,7 +14,7 @@ apps/platform     @wibeblock/platform-app: React Router v8 framework mode, serve
 apps/studio       @wibeblock/studio-app: local host for the Studio
 packages/studio   @wibeblock/studio: the editor as a React package (a stub until the Studio alpha)
 packages/ui       @wibeblock/ui: the shared UI kit
-backend/          WibeBlock.slnx: Aspire AppHost, ServiceDefaults, Core API (.NET 10)
+backend/          WibeBlock.slnx: Aspire AppHost, ServiceDefaults, Core API host + one project per module (.NET 10)
 docs/             the plan, this file, conventions.md
 ```
 
@@ -31,11 +31,14 @@ docs/             the plan, this file, conventions.md
 - From `backend/`: `aspire run` starts Postgres, the Core API and the platform app's dev server, and prints the dashboard URL with its login token. Ctrl+C stops them all; Postgres data stays in its Docker volume.
 - Run .NET commands from `backend/`: `global.json` there pins the SDK and is only found from that folder down.
 - Under Aspire the platform app runs **without mocks** (`API_MOCKS=off`) against the Core API over HTTPS; Aspire makes Node trust the dev certificate. `pnpm dev:platform` alone keeps the mocks and has no such trust.
+- The Core API alone: `dotnet run --project src/CoreApi` (HTTPS, the first launch profile). In Development it serves Scalar at `/scalar` and the OpenAPI document at `/openapi/v1.json`; under Aspire, take the Core API's URL from the dashboard. `--no-launch-profile` runs it as Production (`http://localhost:5000`), where neither exists.
 - The Postgres password is generated once into the AppHost's user secrets (`dotnet user-secrets list --project src/AppHost`); losing it while the volume exists breaks the login, so reset both together.
 
 ## Checks
 
 There is no CI on pull requests (D-13). Before merging, run `pnpm build`, `pnpm lint` and `pnpm --filter @wibeblock/platform-app typecheck` (`react-router build` doesn't type-check). `pnpm format` runs Prettier over everything.
+
+For the backend, from `backend/`: `dotnet build` (warnings are errors, so it must end with 0 warnings) and `dotnet format --verify-no-changes`; `dotnet format` fixes what it can. In PowerShell, call `curl.exe`: `curl` is an alias for `Invoke-WebRequest`.
 
 Tests are optional (D-14, D-16) and never required for a ticket. Epics list where they would pay off. The owner writes the first tests with each toolkit, then usually asks an agent for more.
 
