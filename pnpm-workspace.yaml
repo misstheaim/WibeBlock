@@ -1,6 +1,8 @@
 packages:
   - apps/*
   - packages/*
+allowBuilds:
+  protobufjs: false
 catalog:
   "@babel/core": ^7.29.7
   "@rolldown/plugin-babel": ^0.2.4

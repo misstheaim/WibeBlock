@@ -72,4 +72,5 @@ Rules for writing code here, in short. The code is the reference for details; th
 - The mapping method creates the module's route group (`/<module>` in lowercase, OpenAPI tag `<Module>`) and lists its slices.
 - Code is grouped by feature: `Features/<Slice>/` holds an `internal static class <Slice>Endpoint` (not named like its namespace) that maps its route on the module's group. The handler is a static method returning `TypedResults`. A response whose status isn't fixed by the return type (`ProblemHttpResult`) is declared with `.ProducesProblem(...)` / `.Produces<T>(...)`.
 - The host owns OpenAPI and Scalar, mapped in Development only; modules add only metadata (tags, responses).
+- Dev-only slices (diagnostics) are mapped inside `Map<Module>Endpoints` under `IsDevelopment()`, with `IHostEnvironment` taken from `builder.ServiceProvider`; the public surface stays the three methods.
 - Trap: an extension method is visible only where its namespace is imported. A route group is an `IEndpointRouteBuilder` too, so calling the module's own `Map<Module>Endpoints` on its group compiles and recurses until the stack overflows.

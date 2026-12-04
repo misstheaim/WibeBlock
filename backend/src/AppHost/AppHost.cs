@@ -15,6 +15,7 @@ var coreApi = builder.AddDotnetProject("coreapi", "../CoreApi/CoreApi.csproj")
 builder.AddViteApp("platform", "../../../apps/platform")
     .WithPnpm()
     .WithEnvironment("API_BASE_URL", coreApi.GetEndpoint("https"))
-    .WithEnvironment("API_MOCKS", "off");
+    .WithEnvironment("API_MOCKS", "off")
+    .WithEnvironment("NODE_OPTIONS", "--import ./instrumentation.ts");
 
 builder.Build().Run();
