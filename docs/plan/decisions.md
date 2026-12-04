@@ -307,6 +307,7 @@ Server loaders keep rendering the first page, `<Form>` keeps working without Jav
 **Context.** The owner knows SQL Server and wants to understand the Postgres engine itself (how it works, which queries are good or bad) well enough to list its advantages and disadvantages against SQL Server. The plan used Postgres only through EF Core. A study-only epic would break P7 (every technology has a real job).
 **Decision.** A learning-track feature **Databases** with one epic, **L-13 Postgres performance & operations**, in Phase 5 after P-04, L-03 and L-04: each engine topic is applied to the platform's own databases (measured slow queries and fixes, indexes, database conventions, Postgres metrics, pooling, a backup and recovery runbook) and adds rows to a Postgres vs SQL Server comparison the owner writes. Differences met earlier (naming, schemas and types in P-01 US-4) start that comparison. **When a feature needs new database work, planning considers writing it in plain SQL on Postgres (Npgsql or Dapper) instead of EF Core**, for learning; EF Core stays the default for the modules' schemas and migrations. Candidates for a first such feature are listed in L-13.
 **Consequences.** The learning track's order gains L-13 after L-04; P-13 starts from L-13's runbook and pooling. Phase 0 is unchanged.
+**Note (#41):** P-01 US-4 created only the `accounts` schema, with no tables; naming and types are met first with the `profiles` table in P-19 US-5.
 
 ## Superseded ideas from IDEA.md
 - Claude Code subscription as an AI provider → D-05.

@@ -10,7 +10,7 @@ The owner understands how the Postgres engine works and which queries are good o
 - Out (and where it lives instead): schema design of each module (its own epic, through EF Core migrations); production hosting and managed Postgres (P-13); analytics workloads (L-07); the Grafana stack itself (L-03); load scenarios (L-04); security (roles, `pg_hba.conf`, row-level security), high availability and PL/pgSQL; advanced SQL (CTEs, window functions, `LATERAL`, `ON CONFLICT`), which comes with the first plain-SQL feature (D-44).
 
 ## Concepts and model
-- **Comparison**: one table the owner fills in story by story (topic, Postgres, SQL Server, which is better for what), started with the differences met in Phase 0 (P-01 US-4: naming and schemas, types).
+- **Comparison**: one table the owner fills in story by story (topic, Postgres, SQL Server, which is better for what), started with the differences met in Phase 0 (P-01 US-4: schemas, transactional DDL; P-19 US-5: naming, types).
 - **Safe schema change**: a migration that runs while the platform serves traffic without taking locks that queue it; the rules are part of the database conventions.
 - **Baseline**: `pg_stat_statements` and the L-04 load runs give the platform's top queries by total time, before and after each fix.
 

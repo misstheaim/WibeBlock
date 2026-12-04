@@ -30,6 +30,7 @@ The .NET side gets its skeleton: a solution in `backend/`, an **Aspire** AppHost
   - Notes: builds on the solution and the Core API host from US-1. Each module's `DbContext` arrives with US-4, when there is a schema to migrate.
 - **US-4** `[skeleton]` As a developer, each module's database schema is created and updated automatically on my machine, so that I never run migrations by hand during development.
   - Acceptance: each module registers its own `DbContext` and has its own schema and migrations in the `coreapi` database; `aspire run` starts the migration worker first, and the Core API serves traffic only after it has finished; a failed migration stops the start with a clear error in the dashboard; data persists across restarts; a documented command resets local data.
+  - Notes (#41): the first migration creates only the `accounts` schema and its history table; the `profiles` table, and with it the Postgres naming and type differences, come with P-19 US-5. The worker (`CoreApi.MigrationWorker`) reaches each module only through a public `Migrate<Module>DatabaseAsync`, so the `DbContext` stays internal. Aspire's container runtime is pinned to Docker: with Docker Desktop stopped it silently fell back to WSL Containers, with its own volumes.
 - **US-5** `[foundation]` As a developer, I have local blob storage and the conventions for using it, so that Projects (P-04) can store assets and exports.
   - Acceptance: Azurite runs in the AppHost with a volume; a service can reach it by name through configuration; the Aspire dashboard shows it.
 - **US-6** `[foundation]` As a developer, modules cannot reach into each other's internals, so that the monolith can later be split (L-06).
@@ -54,7 +55,7 @@ Concepts in a sensible order:
 2. **OpenTelemetry**: traces, spans, context propagation (W3C `traceparent`), metrics, logs; auto-instrumentation in .NET and Node; OTLP.
 3. **ASP.NET Core hosting**: the generic host, configuration sources, dependency injection, health checks.
 4. **Modular monolith**: module boundaries, vertical slices, in-process events, why one `DbContext` per module, database per service vs schema per module.
-5. **EF Core migrations** and how to run them safely across environments (a migration worker now, a Kubernetes Job later). Postgres differences met here (identifier case and naming, schemas and `search_path`, types) start the Postgres vs SQL Server comparison of L-13 (D-44).
+5. **EF Core migrations** and how to run them safely across environments (a migration worker now, a Kubernetes Job later). Schemas and transactional DDL are met here; identifier case and naming and types follow with the first table in P-19 US-5, and together they start the Postgres vs SQL Server comparison of L-13 (D-44).
 6. **OpenAPI** in ASP.NET Core and the Scalar explorer.
 7. **.NET code quality**: `.editorconfig`, analyzers, nullable reference types, central package management.
 
@@ -70,7 +71,7 @@ An architecture test (e.g. NetArchTest or ArchUnitNET) that fails when a module 
 - Aspire evolves quickly (new CLI, renamed packages); follow the current docs, not older blog posts.
 
 ## Done when
-- [ ] (skeleton) `aspire run` starts Postgres, the migration worker, the Core API and the platform app; the dashboard shows them healthy.
+- [x] (skeleton) `aspire run` starts Postgres, the migration worker, the Core API and the platform app; the dashboard shows them healthy.
 - [ ] (skeleton) A call from Scalar is one trace from the Core API to Postgres; the platform app's spans are in the dashboard.
-- [ ] (skeleton) The Accounts module project has its schema, created automatically; module conventions and .NET checks are documented.
+- [x] (skeleton) The Accounts module project has its schema, created automatically; module conventions and .NET checks are documented.
 - [ ] (foundation) Azurite runs; module boundaries are enforced; the diagnostics page shows the backend and its trace.
