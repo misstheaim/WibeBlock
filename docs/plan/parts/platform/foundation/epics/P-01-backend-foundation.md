@@ -25,6 +25,7 @@ The .NET side gets its skeleton: a solution in `backend/`, an **Aspire** AppHost
 - **US-2** `[skeleton]` As a developer, I can follow a request through the backend in the dashboard, so that I understand and debug the system from day one.
   - Acceptance: calling a Core API endpoint from Scalar shows one trace spanning the Core API and its Postgres query; the platform app's server spans appear in the same dashboard; logs are structured and linked to their trace; basic metrics (request rate, duration, errors) are visible per service; health and liveness endpoints exist in development.
   - Notes: the trace from the platform app through the Core API to Postgres is checked in P-19 US-6, when the profile runs on the real API; the diagnostics page that shows it earlier is US-7 (D-43). The platform app (Node) needs the OpenTelemetry Node SDK pointed at the dashboard's OTLP endpoint, which Aspire passes as configuration.
+  - Notes (#43): the database query comes from a dev-only Accounts slice, `GET /accounts/status` (applied and pending migrations), taken early from US-7. The platform app has its own setup file (`apps/platform/instrumentation.ts`: `NodeSDK` with the auto-instrumentations, exporters from the `OTEL_*` variables), preloaded through `NODE_OPTIONS` set by the AppHost, so plain `pnpm dev:platform` has no telemetry. Node logs aren't exported: the app logs with `console`.
 - **US-3** `[skeleton]` As a developer, I can add a Core API module by following one documented pattern, so that modules stay consistent and separate.
   - Acceptance: the Core API host loads module projects that each register their own endpoints and services; the Accounts module is the first (empty endpoints are enough here; P-19 fills it); the OpenAPI document lists the modules' endpoints and Scalar shows it in development; the module conventions (projects, vertical slices, naming, what is public) and the .NET code style and checks (`.editorconfig`, nullable reference types, warnings as errors, central package versions, `dotnet format`) are written down, and the checks run next to the pnpm ones in `docs/development.md`.
   - Notes: builds on the solution and the Core API host from US-1. Each module's `DbContext` arrives with US-4, when there is a schema to migrate.
@@ -37,6 +38,7 @@ The .NET side gets its skeleton: a solution in `backend/`, an **Aspire** AppHost
   - Acceptance: a module's internal types are not accessible from other modules (compile-time, through `internal` in the module projects); modules communicate through a public interface or in-process events, shown by one real example once Projects exists (e.g. Projects reads a user's display name through the Accounts interface); the rules are documented.
 - **US-7** `[foundation]` As a developer, I can open one page that shows and diagnoses the backend, so that I see at a glance what runs and how a request travels.
   - Acceptance: a dev-only page in the platform app (under `/dev/*`) shows each backend service's state (reachable, version, the Core API's applied migrations) through a small status endpoint; loading it produces one trace from the platform app through the Gateway and the Core API to Postgres in the dashboard; the page and its endpoint exist only in development.
+  - Notes: the Accounts module's dev-only `GET /accounts/status` (#43) is the first piece of the status endpoint.
 
 ## UX notes
 No end-user UI. The developer experience is the product: one command, one dashboard, readable logs. The diagnostics page (US-7) is a developer tool under `/dev/*`, in the style of the existing dev pages.
@@ -65,13 +67,13 @@ References: [Aspire docs](https://aspire.dev), [JavaScript apps in the AppHost](
 An architecture test (e.g. NetArchTest or ArchUnitNET) that fails when a module references another module's internals would back up US-6. xUnit + Testcontainers starts with the Accounts module (P-19), written by hand first (D-16).
 
 ## Risks and open questions
-- **OpenTelemetry in the platform app's dev server**: the Node SDK must load before React Router's server code (a preload `--import` hook), which is fiddly under Vite; check that hot reload still works when Aspire starts the app.
+- **OpenTelemetry in the platform app's dev server** (resolved, #43): preloaded with `NODE_OPTIONS=--import ./instrumentation.ts`, it traces page requests and `fetch` under Vite with hot reload working, without an ESM loader hook. The production container (P-13) must preload it the same way and call `sdk.shutdown()` on `SIGTERM` to flush the last spans; the dev setup leaves that out.
 - **Two ways to run the frontend** (plain `pnpm` with mocks, and under Aspire without them): keep both working; the AppHost sets `API_MOCKS=off`; P-19 US-6 adds the AppHost's frontend mode.
 - **The dev certificate and Node**: the platform app's server doesn't trust the .NET dev certificate by itself; under the AppHost, Aspire passes it to Node by default (`NODE_EXTRA_CA_CERTS`), so the platform app calls the Core API over HTTPS. Plain `pnpm dev:platform` has no such trust (P-03, P-18 rely on this).
 - Aspire evolves quickly (new CLI, renamed packages); follow the current docs, not older blog posts.
 
 ## Done when
 - [x] (skeleton) `aspire run` starts Postgres, the migration worker, the Core API and the platform app; the dashboard shows them healthy.
-- [ ] (skeleton) A call from Scalar is one trace from the Core API to Postgres; the platform app's spans are in the dashboard.
+- [x] (skeleton) A call from Scalar is one trace from the Core API to Postgres; the platform app's spans are in the dashboard.
 - [x] (skeleton) The Accounts module project has its schema, created automatically; module conventions and .NET checks are documented.
 - [ ] (foundation) Azurite runs; module boundaries are enforced; the diagnostics page shows the backend and its trace.
