@@ -69,6 +69,6 @@ Phase 0, the platform skeleton (D-33). What exists:
 - `packages/ui`: the UI kit (P-17);
 - `apps/platform`: the React Router v8 frontend (P-08, P-19), against MSW mocks, with no sign-in yet;
 - `apps/studio` + `packages/studio`: a stub until the Studio alpha;
-- `backend/`: the Aspire AppHost with Postgres, a migration worker, the Core API with its Accounts module (a placeholder endpoint, a dev-only status endpoint, an empty `accounts` schema, Scalar in development) and the platform app, all traced into the dashboard (P-01 US-1 to US-4).
+- `backend/`: the Aspire AppHost with Postgres, a migration worker, the Core API with its Accounts module (a placeholder endpoint, a dev-only status endpoint, an empty `accounts` schema, Scalar in development) and the platform app, all traced into the dashboard (P-01 US-1 to US-4); the Identity service with its own `identity` database, migration worker and ASP.NET Core Identity user store, no UI or OpenIddict yet (P-03, #45).
 
-The frontend against mocks is done (P-19 US-4 was the last story). The backend skeleton (D-43): P-01's skeleton stories are done; next P-03 (Identity), then P-02, P-19 US-5, then sign-in (P-18) and P-19 US-6. The light/dark switch and Storybook come last (D-40).
+The frontend against mocks is done (P-19 US-4 was the last story). The backend skeleton (D-43): P-01's skeleton stories are done; P-03 (Identity) is in progress, in the order US-1, US-2 with the rest of US-6, US-3, US-4, US-5; then P-02, P-19 US-5, then sign-in (P-18) and P-19 US-6. The light/dark switch and Storybook come last (D-40).
