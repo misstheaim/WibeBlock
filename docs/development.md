@@ -14,7 +14,7 @@ apps/platform     @wibeblock/platform-app: React Router v8 framework mode, serve
 apps/studio       @wibeblock/studio-app: local host for the Studio
 packages/studio   @wibeblock/studio: the editor as a React package (a stub until the Studio alpha)
 packages/ui       @wibeblock/ui: the shared UI kit
-backend/          WibeBlock.slnx: Aspire AppHost, ServiceDefaults, Core API host + one project per module + its migration worker (.NET 10)
+backend/          WibeBlock.slnx: Aspire AppHost, ServiceDefaults, Core API host + one project per module + its migration worker, Identity + Identity.Data + its migration worker (.NET 10)
 docs/             the plan, this file, conventions.md
 ```
 
@@ -29,23 +29,23 @@ docs/             the plan, this file, conventions.md
 
 - **Prerequisites (Windows):** WSL2 (`wsl --install --no-distribution` as admin, then restart), Docker Desktop on the WSL2 backend, the .NET 10 SDK, the Aspire CLI (`irm https://aspire.dev/install.ps1 | iex`) and the trusted dev certificate (`dotnet dev-certs https --trust`).
 - Once after cloning, from `backend/`: `dotnet tool restore` installs `dotnet-ef` from `dotnet-tools.json`.
-- From `backend/`: `aspire run` starts Postgres, the migration worker, the Core API (only after the worker finished) and the platform app's dev server, and prints the dashboard URL with its login token. Ctrl+C stops them all; Postgres data stays in the Docker volume `wibeblock-postgres-data`.
+- From `backend/`: `aspire run` starts Postgres, each service's migration worker, the Core API and Identity (each only after its worker finished) and the platform app's dev server, and prints the dashboard URL with its login token. Ctrl+C stops them all; Postgres data stays in the Docker volume `wibeblock-postgres-data`.
 - Start Docker Desktop first. The AppHost pins `ASPIRE_CONTAINER_RUNTIME=docker` in its launch profile: without it, Aspire silently falls back to WSL Containers (`wslc`) when Docker isn't running, with separate containers and volumes.
 - Run .NET commands from `backend/`: `global.json` there pins the SDK and is only found from that folder down.
 - **Follow a request:** the dashboard's Traces page shows one tree per request (platform app → Core API → Postgres); a trace's logs open from it. In Scalar, the dev-only `GET /accounts/status` gives a trace with database spans.
 - The platform app's OpenTelemetry (`apps/platform/instrumentation.ts`) is preloaded through `NODE_OPTIONS`, which only the AppHost sets, and starts only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, so `pnpm dev:platform` sends nothing. Exporters come from the `OTEL_*` variables Aspire passes; don't hard-code one.
 - Under Aspire the platform app runs **without mocks** (`API_MOCKS=off`) against the Core API over HTTPS; Aspire makes Node trust the dev certificate. `pnpm dev:platform` alone keeps the mocks and has no such trust.
 - The Core API alone: `dotnet run --project src/CoreApi` (HTTPS, the first launch profile). In Development it serves Scalar at `/scalar` and the OpenAPI document at `/openapi/v1.json`; under Aspire, take the Core API's URL from the dashboard. `--no-launch-profile` runs it as Production (`http://localhost:5000`), where neither exists.
-- Database tools (DataGrip, psql): `localhost:5432`, user `postgres`, database `coreapi`. Aspire generates the password and keeps it between runs, not in the AppHost's user secrets; the `postgres` resource's details in the dashboard show it. If the login ever fails against an existing volume, reset the data.
+- Database tools (DataGrip, psql): `localhost:5432`, user `postgres`, databases `coreapi` and `identity`. psql inside the container needs the password too: `docker exec -it -e PGPASSWORD=<password> <postgres-container> psql -U postgres -d identity`. Identity's tables keep ASP.NET Core Identity's mixed-case names, so quote them (`"AspNetUsers"`). Aspire generates the password and keeps it between runs, not in the AppHost's user secrets; the `postgres` resource's details in the dashboard show it. If the login ever fails against an existing volume, reset the data.
 - **Reset local data:** stop the AppHost, then `docker volume rm wibeblock-postgres-data`; the next `aspire run` migrates a fresh database.
-- **New migration** for a module, from `backend/`: `dotnet ef migrations add <Name> -p src/CoreApi.<Module> -s src/CoreApi.<Module>` (the first one also `-o Data/Migrations`). `dotnet ef migrations script` (same `-p`/`-s`) prints its SQL without a database. The worker applies it on the next `aspire run`.
+- **New migration** for a module, from `backend/`: `dotnet ef migrations add <Name> -p src/CoreApi.<Module> -s src/CoreApi.<Module>` (the first one also `-o Data/Migrations`). `dotnet ef migrations script` (same `-p`/`-s`) prints its SQL without a database. The worker applies it on the next `aspire run`. For Identity: `-p src/Identity.Data -s src/Identity.Data` (migrations in `Migrations/`).
 - Trap: on a fresh database the worker logs one `Failed executing DbCommand` (`42P01`, the history table doesn't exist yet). That's EF checking for the table; it creates it and carries on.
 
 ## Checks
 
 There is no CI on pull requests (D-13). Before merging, run `pnpm build`, `pnpm lint` and `pnpm --filter @wibeblock/platform-app typecheck` (`react-router build` doesn't type-check). `pnpm format` runs Prettier over everything.
 
-For the backend, from `backend/`: `dotnet build` (warnings are errors, so it must end with 0 warnings) and `dotnet format --verify-no-changes`; `dotnet format` fixes what it can. In PowerShell, call `curl.exe`: `curl` is an alias for `Invoke-WebRequest`.
+For the backend, from `backend/`: `dotnet build` (warnings are errors, so it must end with 0 warnings) and `dotnet format --verify-no-changes`; `dotnet format` fixes what it can. Trap: files from `dotnet new` templates and C# Dev Kit's "New C# class" come with CRLF, so `--verify-no-changes` fails with `ENDOFLINE`; run `dotnet format` first (git stores LF anyway, `.gitattributes`). In PowerShell, call `curl.exe`: `curl` is an alias for `Invoke-WebRequest`.
 
 Tests are optional (D-14, D-16) and never required for a ticket. Epics list where they would pay off. The owner writes the first tests with each toolkit, then usually asks an agent for more.
 

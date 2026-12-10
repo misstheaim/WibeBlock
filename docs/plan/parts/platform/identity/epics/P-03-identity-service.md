@@ -1,6 +1,6 @@
 # P-03 — Identity service
 
-> Part: Platform · Phase: 0, 2, 3 · Stages: skeleton, foundation, connected · Depends on: P-01, P-17 (its stylesheet) · Status: ready
+> Part: Platform · Phase: 0, 2, 3 · Stages: skeleton, foundation, connected · Depends on: P-01, P-17 (its stylesheet) · Status: in progress
 
 ## Goal
 WibeBlock gets its own OpenID Connect provider (D-07): people sign up with email or GitHub, confirm their email, sign in, reset a forgotten password and manage how they sign in, on pages that look like the rest of the product. The platform app (P-18) signs users in through it as a confidential client; other services only validate the tokens it issues. Identity handles **authentication and account security only**; profile data lives in the Core API (D-34). The browser and the platform app's server reach it **directly**, not through the Gateway (D-43).
@@ -32,6 +32,7 @@ WibeBlock gets its own OpenID Connect provider (D-07): people sign up with email
   - Acceptance: account security pages (reached from the platform app's `/account`, P-19 US-4) let me change my password, link or unlink GitHub (I can't remove my last way to sign in), and "sign out everywhere", which revokes all my refresh tokens so other devices must sign in again when their access token expires; each page has a way back to the platform app; an endpoint for the signed-in user (the userinfo endpoint or a small account API, decided in the ticket) returns my email, whether it is verified and my linked sign-in methods, for the platform app's `/account` page (shape: P-19 US-4 notes).
 - **US-6** `[skeleton]` As a developer, tokens, keys and clients are configured deliberately, so that the system is secure and pleasant in development.
   - Acceptance: access tokens are signed JWTs readable with the JWKS (encryption off for the API audience) and carry `sub`, `email`, `name` and `picture`; access token lifetime of a few minutes, refresh tokens rotating with reuse detection, documented lifetimes; the issuer comes from configuration; signing keys persist across restarts in development; Identity serves HTTPS with the .NET dev certificate; Identity's migration worker creates its database and seeds the platform app client and the Scalar dev client from configuration; "Authorize" in the Core API's Scalar signs in through Identity and the calls carry the token.
+  - Notes (#45): split. Done first: the `Identity` service over HTTPS, its `identity` database and migration worker, and ASP.NET Core Identity's user store (`IdentityUserContext<User>`: no role tables until US-8) in `Identity.Data`. The rest (tokens, keys, issuer, client seeding, Scalar) comes with US-2 and OpenIddict.
 - **US-7** `[foundation]` As a user, I can sign in with Google too, so that I can use the account I prefer.
   - Acceptance: same behaviour as GitHub (US-4) with Google; linking rules identical.
 - **US-8** `[connected]` As a developer, services can call each other with their own tokens and admins have a role, so that service-to-service calls and admin features are authorised.

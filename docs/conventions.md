@@ -62,6 +62,11 @@ Rules for writing code here, in short. The code is the reference for details; th
 - `backend/.editorconfig` raises the chosen `IDE` rules to `warning`, so a style violation fails the build; `dotnet format` fixes most of them. It is not a root file: charset, line endings and indentation come from the repo root `.editorconfig`, and its `[*.cs]`-only section leaves Prettier untouched.
 - IDE0005 (unnecessary using) runs in the build only with `GenerateDocumentationFile`, which is why that is on and `CS1591` (missing XML comment) is off.
 - `**/Migrations/*.cs` is marked `generated_code` in `backend/.editorconfig`: EF writes its own layout, so style rules and `dotnet format` skip it.
+- A library with a `DbContext` references `Microsoft.EntityFrameworkCore.Relational` directly unless another normal dependency already brings the current EF Core patch (the Identity package does). Otherwise its hosts get only the Npgsql provider's lower bound while the library is compiled against `Design`'s patch, and they fail with `FileNotFoundException` for `Microsoft.EntityFrameworkCore` (MSB3277 warns, without failing the build). Move `Design`, `Relational` and `dotnet-ef` together.
+
+### Identity
+
+- `Identity` (the web service) and `Identity.MigrationWorker` both reference `Identity.Data`, which owns the storage: an `internal` `DbContext` on ASP.NET Core Identity's `IdentityUserContext<User>` (roles come with P-03 US-8), its migrations and design-time factory, and public extension methods to register the context, its Identity stores and apply its migrations. Hosts never name the context. Tables stay in `public` with Identity's default names; the `identity` database belongs to this service alone.
 
 ### Core API modules
 

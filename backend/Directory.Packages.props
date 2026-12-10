@@ -29,12 +29,22 @@
 
   <!-- Core API: OpenAPI document and the Scalar explorer -->
   <ItemGroup>
-    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <PackageVersion Include="Scalar.AspNetCore" Version="3.4.2" />
   </ItemGroup>
 
   <!-- EF Core design-time tools (dotnet ef) -->
   <ItemGroup>
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
+  </ItemGroup>
+
+  <!-- Identity: ASP.NET Core Identity's user store on EF Core -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+  </ItemGroup>
+
+  <!-- EF Core runtime: referenced directly by modules, so hosts get the same patch as the design-time tools -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
   </ItemGroup>
 </Project>

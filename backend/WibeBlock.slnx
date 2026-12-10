@@ -4,6 +4,9 @@
     <Project Path="src/CoreApi.Accounts/CoreApi.Accounts.csproj" />
     <Project Path="src/CoreApi.MigrationWorker/CoreApi.MigrationWorker.csproj" />
     <Project Path="src/CoreApi/CoreApi.csproj" />
+    <Project Path="src/Identity.Data/Identity.Data.csproj" />
+    <Project Path="src/Identity.MigrationWorker/Identity.MigrationWorker.csproj" />
+    <Project Path="src/Identity/Identity.csproj" />
     <Project Path="src/ServiceDefaults/ServiceDefaults.csproj" />
   </Folder>
 </Solution>
