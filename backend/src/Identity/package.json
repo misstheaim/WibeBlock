@@ -1,0 +1,14 @@
+{
+  "name": "@wibeblock/identity",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "build": "tailwindcss -i ./Styles/site.css -o ./wwwroot/css/site.css --minify",
+    "watch": "tailwindcss -i ./Styles/site.css -o ./wwwroot/css/site.css --watch=always"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "catalog:",
+    "@wibeblock/ui": "workspace:*",
+    "tailwindcss": "catalog:"
+  }
+}

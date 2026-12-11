@@ -22,6 +22,7 @@ WibeBlock gets its own OpenID Connect provider (D-07): people sign up with email
 ## User stories
 - **US-1** `[skeleton]` As a new user, I can sign up with my email and a password and confirm my email, so that I have a WibeBlock account.
   - Acceptance: from the login page, "Create account" opens a sign-up page with password rules shown up front; a confirmation email arrives in Mailpit (running in the AppHost); the link confirms the email and signs me in; unconfirmed accounts cannot sign in and can resend the email; the pages use the app's tokens and follow the OS light/dark setting.
+  - Notes (#47): split. Done first: Razor Pages styled with the kit (the Tailwind CLI in the workspace package `@wibeblock/identity`, watched under Aspire) and a sign-up page that shows the password rules from `IdentityOptions` (15 characters, no composition rules, per NIST SP 800-63B rev 4), creates an unconfirmed user and answers an existing email exactly like a new one. Part 2: Mailpit, the confirmation email and link (confirms and signs in), a minimal login page that refuses unconfirmed accounts, resend, and a notice email to the owner when someone signs up with an existing address.
 - **US-2** `[skeleton]` As a user, I can sign in and out of the platform app through Identity, so that one account opens the product.
   - Acceptance: the platform app's sign-in (P-18 US-1; until it exists, "Authorize" in Scalar runs the same flow) shows Identity's login page and returns me signed in; discovery and JWKS documents are served under the configured issuer; the ID token carries `sub`, `email`, `email_verified`, `name`, `picture`; signing out from the platform app also ends the Identity session; a wrong password shows a generic message; repeated failures lock the account for a while; too many attempts from one client on the login page or the token endpoint get a "try again later" answer (429 on the token endpoint).
 - **US-3** `[skeleton]` As a user who forgot my password, I can reset it by email, so that I can get back in.
@@ -71,6 +72,7 @@ Integration tests with Testcontainers for the risky rules pay off: account linki
 - **Styling Razor Pages with the kit** depends on P-17 keeping styles expressible as classes.
 - OpenIddict is a toolkit, not a turnkey server: more to write than Duende IdentityServer or Keycloak, which is the point for learning; keep the UI scope small.
 - Email deliverability does not matter locally (Mailpit); a real provider is chosen in P-13 / P-12.
+- **Breached-password check (open):** NIST SP 800-63B rev 4 ("SHALL") and OWASP require comparing new passwords against known breached and common passwords; no story covers it yet. In ASP.NET Core Identity it is a custom `IPasswordValidator<User>` querying the Pwned Passwords range API (k-anonymity); it would apply to sign-up, reset and change password.
 
 ## Done when
 - [ ] (skeleton) Sign up with email confirmation, sign in, sign out, password reset and GitHub login work (through Scalar first, through the platform app once P-18 is done).
