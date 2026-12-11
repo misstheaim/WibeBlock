@@ -67,6 +67,9 @@ Rules for writing code here, in short. The code is the reference for details; th
 ### Identity
 
 - `Identity` (the web service) and `Identity.MigrationWorker` both reference `Identity.Data`, which owns the storage: an `internal` `DbContext` on ASP.NET Core Identity's `IdentityUserContext<User>` (roles come with P-03 US-8), its migrations and design-time factory, and public extension methods to register the context, its Identity stores and apply its migrations. Hosts never name the context. Tables stay in `public` with Identity's default names; the `identity` database belongs to this service alone.
+- Razor Pages markup uses short class names (`input`, `button`, `card`…) defined in `Styles/site.css` under `@layer components`; their utility lists are copies of the kit's `*Variants.ts`, so update them when the kit's component styles change. Tokens and light/dark come from the kit's stylesheet import and follow by themselves.
+- Password rules live only in `IdentityOptions.Password` in `Program.cs`: length only, no composition rules (NIST SP 800-63B rev 4). Pages show them from the same options, never as hard-coded text.
+- Sign-up and other account pages answer the same way whether or not the email exists (no account enumeration).
 
 ### Core API modules
 

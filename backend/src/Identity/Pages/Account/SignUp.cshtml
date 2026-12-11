@@ -1,0 +1,26 @@
+﻿@page
+@model SignUpModel
+@{
+    ViewData["Title"] = "Create account";
+}
+<h1 class="card-title">Create your account</h1>
+<p class="card-text">One account for all of WibeBlock.</p>
+<form method="post" class="form">
+    <div class="field">
+        <label asp-for="Input.Email" class="label"></label>
+        <input asp-for="Input.Email" class="input" autocomplete="email" aria-invalid="@Model.AriaHelper("Input.Email")" aria-describedby="email-error">
+        <span asp-validation-for="Input.Email" id="email-error" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Input.Password" class="label"></label>
+        <input asp-for="Input.Password" minLength="@Model.PasswordOptions.RequiredLength" class="input" autocomplete="new-password" aria-invalid="@Model.AriaHelper("Input.Password")" aria-describedby="password-error password-hint">
+        <ul id="password-hint" class="field-hint">
+            @foreach (var rule in Model.PasswordRules)
+            {
+                <li>@rule</li>
+            }
+        </ul>
+        <span asp-validation-for="Input.Password" id="password-error" class="field-error"></span>
+    </div>
+    <button type="submit" class="button">Create account</button>
+</form>

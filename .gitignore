@@ -6,6 +6,7 @@ out/
 coverage/
 .turbo/
 *.tsbuildinfo
+backend/src/Identity/wwwroot/css/
 
 # .NET
 bin/

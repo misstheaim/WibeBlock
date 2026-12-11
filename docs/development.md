@@ -14,7 +14,7 @@ apps/platform     @wibeblock/platform-app: React Router v8 framework mode, serve
 apps/studio       @wibeblock/studio-app: local host for the Studio
 packages/studio   @wibeblock/studio: the editor as a React package (a stub until the Studio alpha)
 packages/ui       @wibeblock/ui: the shared UI kit
-backend/          WibeBlock.slnx: Aspire AppHost, ServiceDefaults, Core API host + one project per module + its migration worker, Identity + Identity.Data + its migration worker (.NET 10)
+backend/          WibeBlock.slnx: Aspire AppHost, ServiceDefaults, Core API host + one project per module + its migration worker, Identity + Identity.Data + its migration worker (.NET 10); backend/src/Identity is also the workspace package @wibeblock/identity, which builds its stylesheet
 docs/             the plan, this file, conventions.md
 ```
 
@@ -30,6 +30,9 @@ docs/             the plan, this file, conventions.md
 - **Prerequisites (Windows):** WSL2 (`wsl --install --no-distribution` as admin, then restart), Docker Desktop on the WSL2 backend, the .NET 10 SDK, the Aspire CLI (`irm https://aspire.dev/install.ps1 | iex`) and the trusted dev certificate (`dotnet dev-certs https --trust`).
 - Once after cloning, from `backend/`: `dotnet tool restore` installs `dotnet-ef` from `dotnet-tools.json`.
 - From `backend/`: `aspire run` starts Postgres, each service's migration worker, the Core API and Identity (each only after its worker finished) and the platform app's dev server, and prints the dashboard URL with its login token. Ctrl+C stops them all; Postgres data stays in the Docker volume `wibeblock-postgres-data`.
+- Start only a part: `aspire run -- --group <name>` with `coreapi`, `coreapi-platform`, `identity` or `coreapi-platform-identity` (Postgres always starts); no group starts everything.
+- **Identity's pages** get their stylesheet from the Tailwind CLI: `src/Identity/Styles/site.css` (the kit's tokens + the classes used in `Pages/`) is built into the git-ignored `wwwroot/css/site.css`. Under `aspire run` the `identity-css` resource (under `identity`) watches and rebuilds it; it has no installer of its own, so run `pnpm install` from the root first. Without Aspire: `pnpm --filter @wibeblock/identity build` (or `watch`). CSS changes show on a browser refresh; `.cshtml` changes are compiled into the DLL, so stop `identity` in the dashboard, `dotnet build src/Identity`, start it again.
+- Trap: the watch script needs `--watch=always`. Plain `--watch` exits when stdin closes, which it is under Aspire, and the resource just shows Finished.
 - Start Docker Desktop first. The AppHost pins `ASPIRE_CONTAINER_RUNTIME=docker` in its launch profile: without it, Aspire silently falls back to WSL Containers (`wslc`) when Docker isn't running, with separate containers and volumes.
 - Run .NET commands from `backend/`: `global.json` there pins the SDK and is only found from that folder down.
 - **Follow a request:** the dashboard's Traces page shows one tree per request (platform app → Core API → Postgres); a trace's logs open from it. In Scalar, the dev-only `GET /accounts/status` gives a trace with database spans.
@@ -45,7 +48,7 @@ docs/             the plan, this file, conventions.md
 
 There is no CI on pull requests (D-13). Before merging, run `pnpm build`, `pnpm lint` and `pnpm --filter @wibeblock/platform-app typecheck` (`react-router build` doesn't type-check). `pnpm format` runs Prettier over everything.
 
-For the backend, from `backend/`: `dotnet build` (warnings are errors, so it must end with 0 warnings) and `dotnet format --verify-no-changes`; `dotnet format` fixes what it can. Trap: files from `dotnet new` templates and C# Dev Kit's "New C# class" come with CRLF, so `--verify-no-changes` fails with `ENDOFLINE`; run `dotnet format` first (git stores LF anyway, `.gitattributes`). In PowerShell, call `curl.exe`: `curl` is an alias for `Invoke-WebRequest`.
+For the backend, from `backend/`: `dotnet build` (warnings are errors, so it must end with 0 warnings) and `dotnet format --verify-no-changes`; `dotnet format` fixes what it can. Trap: files from `dotnet new` templates and C# Dev Kit's "New C# class" come with CRLF, so `--verify-no-changes` fails with `ENDOFLINE`; run `dotnet format` first (git stores LF anyway, `.gitattributes`). Dev Kit's Solution Explorer also adds `<Content Include="….cshtml" />` lines to the `.csproj` for new Razor files, which fails the build with `NETSDK1022` (duplicate items: the Web SDK already includes them); delete those lines, or create files from the normal Explorer view. In PowerShell, call `curl.exe`: `curl` is an alias for `Invoke-WebRequest`.
 
 Tests are optional (D-14, D-16) and never required for a ticket. Epics list where they would pay off. The owner writes the first tests with each toolkit, then usually asks an agent for more.
 
