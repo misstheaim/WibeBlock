@@ -310,6 +310,11 @@ Server loaders keep rendering the first page, `<Form>` keeps working without Jav
 **Note (#41):** P-01 US-4 created only the `accounts` schema, with no tables; naming and types are met first with the `profiles` table in P-19 US-5.
 **Note (#45):** the first tables are ASP.NET Core Identity's in the `identity` database; they keep the framework's quoted mixed-case names. The naming convention for our own tables still starts with P-19 US-5.
 
+## D-45 Backend warnings stay warnings
+**Context.** P-01 US-3 turned on `TreatWarningsAsErrors` for the backend, so style warnings (`IDE` rules raised in `backend/.editorconfig`) showed as errors in the editor and stopped `dotnet build` and `aspire run`. Building P-03 #49, the owner tried keeping only the style rules as warnings (`WarningsNotAsErrors`) and preferred plain severities.
+**Decision.** `TreatWarningsAsErrors` is off in `backend/Directory.Build.props`: warnings are warnings and errors are errors, in the editor and in the build. Style is still checked by `dotnet format --verify-no-changes` before merging; compiler warnings (nullable, unused code) are read and fixed before merging, without failing the build.
+**Consequences.** Supersedes the "warnings as errors" part of P-01 US-3 and of the foundation feature's notes. A nullable warning no longer stops the build, so it has to be noticed in the build output or the editor.
+
 ## Superseded ideas from IDEA.md
 - Claude Code subscription as an AI provider → D-05.
 - Free positioning of divs → D-01.

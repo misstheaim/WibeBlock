@@ -31,10 +31,13 @@ if (group is null or "identity" or "coreapi-platform-identity")
     var identityMigrations = builder.AddDotnetProject("identity-migrations", "../Identity.MigrationWorker/Identity.MigrationWorker.csproj")
         .WithReference(identityDb)
         .WaitFor(identityDb);
+    var mailPit = builder.AddMailPit("mailpit");
     var identity = builder.AddDotnetProject("identity", "../Identity/Identity.csproj")
         .WithHttpHealthCheck("/health")
         .WithReference(identityDb)
+        .WithReference(mailPit)
         .WaitFor(identityDb)
+        .WaitFor(mailPit)
         .WaitForCompletion(identityMigrations);
     builder.AddJavaScriptApp("identity-css", "../Identity", "watch")
         .WithPnpm(install: false)

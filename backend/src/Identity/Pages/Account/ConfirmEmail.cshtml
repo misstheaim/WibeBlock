@@ -1,0 +1,27 @@
+﻿@page
+@model ConfirmEmailModel
+@{
+    ViewData["Title"] = "Confirm your email";
+}
+@if (Model.AlreadyConfirmed)
+{
+    ViewData["Title"] = "Your email is already confirmed";
+    <h1 class="card-title">@ViewData["Title"]</h1>
+    <p class="card-text">You can <a class="link" asp-page="/Account/Login">sign in</a> with your email and password.</p>
+}
+else if (Model.LinkInvalid)
+{
+    ViewData["Title"] = "This link doesn't work";
+    <h1 class="card-title">@ViewData["Title"]</h1>
+    <p class="card-text">The link has expired or was already used. <a class="link" asp-page="/Account/ResendConfirmation">Get a new link</a></p>
+}
+else
+{
+    <h1 class="card-title">@ViewData["Title"]</h1>
+    <p class="card-text">Confirm your email address to finish creating your WibeBlock account.</p>
+    <form method="post" class="form">
+        <input type="hidden" asp-for="Code" />
+        <input type="hidden" asp-for="UserId" />
+        <button type="submit" class="button">Confirm my email</button>
+    </form>
+}

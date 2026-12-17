@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Identity.Data;
+using Identity.Email;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -8,7 +9,11 @@ using Microsoft.Extensions.Options;
 
 namespace Identity.Pages.Account;
 
-public sealed class SignUpModel(IOptions<IdentityOptions> identityOptions, UserManager<User> userManager) : PageModel
+public sealed class SignUpModel(
+    IOptions<IdentityOptions> identityOptions,
+    UserManager<User> userManager,
+    ConfirmationLinkSender linkSender,
+    IAccountNotices notices) : PageModel
 {
     public sealed class InputModel
     {
@@ -44,8 +49,27 @@ public sealed class SignUpModel(IOptions<IdentityOptions> identityOptions, UserM
         var user = new User { UserName = Input.Email, Email = Input.Email };
         var result = await userManager.CreateAsync(user, Input.Password);
 
-        if (result.Succeeded || result.Errors.Any(error => error.Code is nameof(IdentityErrorDescriber.DuplicateEmail) or nameof(IdentityErrorDescriber.DuplicateUserName)))
+        if (result.Succeeded)
+        {
+            await linkSender.SendAsync(user, Input.Email, HttpContext);
             return RedirectToPage("./CheckEmail");
+        }
+
+        if (result.Errors.Any(error => error.Code is nameof(IdentityErrorDescriber.DuplicateEmail) or nameof(IdentityErrorDescriber.DuplicateUserName)))
+        {
+            var account = await userManager.FindByEmailAsync(Input.Email);
+            if (account is { EmailConfirmed: true })
+                await notices.SendSignUpAttemptAsync(account, Input.Email, LoginLink());
+            else if (account is not null)
+            {
+                var resetToken = await userManager.GeneratePasswordResetTokenAsync(account);
+                var resetOutcome = await userManager.ResetPasswordAsync(account, resetToken, Input.Password);
+                if (!resetOutcome.Succeeded)
+                    throw new InvalidOperationException("Resetting the password failed: " + string.Join(" ", resetOutcome.Errors.Select(error => error.Description)));
+                await linkSender.SendAsync(account, Input.Email, HttpContext);
+            }
+            return RedirectToPage("./CheckEmail");
+        }
 
         foreach (var error in result.Errors)
             ModelState.AddModelError(KeyFor(error), MessageFor(error));
@@ -65,4 +89,8 @@ public sealed class SignUpModel(IOptions<IdentityOptions> identityOptions, UserM
             return "true";
         return null;
     }
+
+    private string LoginLink() =>
+        Url.Page("/Account/Login", pageHandler: null, values: null, protocol: Request.Scheme)
+            ?? throw new InvalidOperationException("The /Account/Login page is missing");
 }
