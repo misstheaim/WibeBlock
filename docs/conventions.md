@@ -58,8 +58,8 @@ Rules for writing code here, in short. The code is the reference for details; th
 
 ### Build settings and style
 
-- Shared settings live in `backend/Directory.Build.props` (target, nullable, warnings as errors, code style in the build); a `.csproj` keeps only what is its own. Package versions live only in `backend/Directory.Packages.props` (central package management); a `PackageReference` never has a `Version`.
-- `backend/.editorconfig` raises the chosen `IDE` rules to `warning`, so a style violation fails the build; `dotnet format` fixes most of them. It is not a root file: charset, line endings and indentation come from the repo root `.editorconfig`, and its `[*.cs]`-only section leaves Prettier untouched.
+- Shared settings live in `backend/Directory.Build.props` (target, nullable, code style in the build; warnings stay warnings, D-45); a `.csproj` keeps only what is its own. Package versions live only in `backend/Directory.Packages.props` (central package management); a `PackageReference` never has a `Version`.
+- `backend/.editorconfig` raises the chosen `IDE` rules to `warning`: the build and the editor show them as warnings, and `dotnet format --verify-no-changes` fails on them; `dotnet format` fixes most of them. It is not a root file: charset, line endings and indentation come from the repo root `.editorconfig`, and its `[*.cs]`-only section leaves Prettier untouched.
 - IDE0005 (unnecessary using) runs in the build only with `GenerateDocumentationFile`, which is why that is on and `CS1591` (missing XML comment) is off.
 - `**/Migrations/*.cs` is marked `generated_code` in `backend/.editorconfig`: EF writes its own layout, so style rules and `dotnet format` skip it.
 - A library with a `DbContext` references `Microsoft.EntityFrameworkCore.Relational` directly unless another normal dependency already brings the current EF Core patch (the Identity package does). Otherwise its hosts get only the Npgsql provider's lower bound while the library is compiled against `Design`'s patch, and they fail with `FileNotFoundException` for `Microsoft.EntityFrameworkCore` (MSB3277 warns, without failing the build). Move `Design`, `Relational` and `dotnet-ef` together.
@@ -69,7 +69,10 @@ Rules for writing code here, in short. The code is the reference for details; th
 - `Identity` (the web service) and `Identity.MigrationWorker` both reference `Identity.Data`, which owns the storage: an `internal` `DbContext` on ASP.NET Core Identity's `IdentityUserContext<User>` (roles come with P-03 US-8), its migrations and design-time factory, and public extension methods to register the context, its Identity stores and apply its migrations. Hosts never name the context. Tables stay in `public` with Identity's default names; the `identity` database belongs to this service alone.
 - Razor Pages markup uses short class names (`input`, `button`, `card`…) defined in `Styles/site.css` under `@layer components`; their utility lists are copies of the kit's `*Variants.ts`, so update them when the kit's component styles change. Tokens and light/dark come from the kit's stylesheet import and follow by themselves.
 - Password rules live only in `IdentityOptions.Password` in `Program.cs`: length only, no composition rules (NIST SP 800-63B rev 4). Pages show them from the same options, never as hard-coded text.
-- Sign-up and other account pages answer the same way whether or not the email exists (no account enumeration).
+- Sign-up and other account pages answer the same way whether or not the email exists (no account enumeration). The login page says "confirm your email first" only after `CheckPasswordAsync`: `PasswordSignInAsync` returns `IsNotAllowed` before it checks the password.
+- Email: pages send through `IEmailSender<User>` (emails with a token or code) or `IAccountNotices` (security notices), and the confirmation flow through `ConfirmationLinkSender`; only `SmtpMailer` talks SMTP (MailKit). Emails are plain text and sent during the request until the outbox (learning track) exists.
+- Links in emails are absolute and built from the page name (`LinkGenerator.GetUriByPage`, `Url.Page`), never from hard-coded paths.
+- A page opened from an email link shows a button on GET and changes state only on POST, so link scanners can't use the link up; after use, the link is made single-use with `UpdateSecurityStampAsync`.
 
 ### Core API modules
 

@@ -9,6 +9,7 @@
     <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.JavaScript" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.1" />
+    <PackageVersion Include="CommunityToolkit.Aspire.Hosting.MailPit" Version="17.0.0" />
   </ItemGroup>
 
   <!-- Aspire client integrations (Core API modules, workers) -->
@@ -31,6 +32,11 @@
   <ItemGroup>
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <PackageVersion Include="Scalar.AspNetCore" Version="3.4.2" />
+  </ItemGroup>
+
+  <!-- Identity: email over SMTP -->
+  <ItemGroup>
+    <PackageVersion Include="MailKit" Version="5.1.0" />
   </ItemGroup>
 
   <!-- EF Core design-time tools (dotnet ef) -->

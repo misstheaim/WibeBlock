@@ -1,0 +1,25 @@
+﻿@page
+@model ResendConfirmationModel
+@{
+    ViewData["Title"] = "Resend confirmation";
+}
+@if (Model.Sent)
+{
+    <h1 class="card-title">Check your email</h1>
+    <p class="card-text">If an account with this email needs confirming, we've sent a new link.</p>
+    <p class="card-text"><a class="link" asp-page="/Account/Login">Back to sign in</a></p>
+} 
+else
+{
+    <h1 class="card-title">Get a new confirmation link</h1>
+    <p class="card-text">Enter the email you signed up with.</p>
+    <form method="post" class="form">
+    <div class="field">
+        <label asp-for="Input.Email" class="label"></label>
+        <input asp-for="Input.Email" class="input" autocomplete="email" aria-invalid="@Model.AriaHelper("Input.Email")" aria-describedby="email-error">
+        <span asp-validation-for="Input.Email" id="email-error" class="field-error"></span>
+    </div>
+    <button type="submit" class="button">Send a new link</button>
+    </form>
+    <p class="card-text"><a class="link" asp-page="/Account/Login">Back to sign in</a></p>
+}

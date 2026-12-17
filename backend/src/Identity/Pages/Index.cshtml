@@ -1,0 +1,8 @@
+﻿@page
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@{
+    ViewData["Title"] = "You're signed in";
+}
+<h1 class="card-title">@ViewData["Title"]</h1>
+<p class="card-text">Signed in as @User.Identity?.Name</p>

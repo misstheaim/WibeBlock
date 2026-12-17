@@ -1,0 +1,24 @@
+﻿@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Sign in";
+}
+<h1 class="card-title">@ViewData["Title"]</h1>
+<p class="card-text">Welcome back to WibeBlock.</p>
+<form method="post" class="form">
+    <div class="field">
+        <label asp-for="Input.Email" class="label"></label>
+        <input asp-for="Input.Email" class="input" autocomplete="username" aria-invalid="@Model.AriaHelper("Input.Email")" aria-describedby="email-error">
+        <span asp-validation-for="Input.Email" id="email-error" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Input.Password" class="label"></label>
+        <input asp-for="Input.Password" class="input" autocomplete="current-password" aria-invalid="@Model.AriaHelper("Input.Password")" aria-describedby="password-error">
+        <span asp-validation-for="Input.Password" id="password-error" class="field-error"></span>
+    </div>
+    <input asp-for="ReturnUrl" type="hidden" />
+    <p class="field-error" role="alert">@Model.SignInError</p>
+    <button type="submit" class="button">Sign in</button>
+</form>
+<p class="card-text">New to WibeBlock? <a class="link" asp-page="/Account/SignUp">Create an account</a></p>
+<p class="card-text">Didn't get the confirmation email? <a class="link" asp-page="/Account/ResendConfirmation">Send a new link</a></p>

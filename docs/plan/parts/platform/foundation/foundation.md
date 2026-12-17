@@ -12,7 +12,7 @@ The skeleton every service stands on (solution layout, Aspire, conventions, obse
 - The AppHost also runs the platform app's dev server, whose Node OpenTelemetry SDK reports to the same dashboard. Resources arrive with their first user: Postgres in P-01, Identity and Mailpit in P-03, the Gateway in P-02, Redis in P-18 (D-43). One AppHost setting starts the frontend mode (real Identity, mocked API; P-19 US-6).
 - **Database per service, schema per module** (D-43): `coreapi` with a schema per module, `identity` for Identity, on one local Postgres. Migrations run in a worker before each service starts; production migrations come with P-13.
 - .NET services serve HTTPS with the .NET development certificate; the AppHost makes the platform app's Node server trust it. OpenAPI with Scalar as the dev explorer.
-- .NET code style and checks (`.editorconfig`, nullable, warnings as errors, central package versions, `dotnet format`) are documented next to the pnpm checks.
+- .NET code style and checks (`.editorconfig`, nullable, central package versions, `dotnet format`; warnings stay warnings, D-45) are documented next to the pnpm checks.
 - Core API module template: own EF `DbContext` and schema, public interface + in-process events only, no cross-module table access (enforced by project boundaries; an architecture test optionally).
 - OTel from day one (D-10): traces, metrics, logs through Aspire locally; exporter swap for Grafana/Azure Monitor later (L-03).
 - No CI on pull requests (D-13). GitHub Actions is used only for release workflows (build and publish images, deploy), introduced in P-13.
