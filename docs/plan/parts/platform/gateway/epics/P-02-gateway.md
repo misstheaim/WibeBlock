@@ -3,7 +3,7 @@
 > Part: Platform · Phase: 0, 3 · Stages: skeleton, connected · Depends on: P-01, P-03 (the token issuer, D-39) · Status: ready
 
 ## Goal
-All API traffic enters the platform through one **YARP** gateway: it routes requests to the right service, rejects requests without a valid token before they reach a service, limits how fast one user can call, and makes every request visible in traces. It is a plain gateway, not the BFF: sessions live in the platform app (D-34). It handles **APIs only**: the browser and the platform app's server reach Identity directly (D-43). It stays in the backend skeleton although only the Core API sits behind it at first, to learn YARP and to have the entry point ready for the realtime hub and for services split out of the Core API later (L-06).
+All API traffic enters the platform through one **YARP** gateway: it routes requests to the right service, rejects requests without a valid token before they reach a service, limits how fast one user can call, and makes every request visible in traces. It is a plain gateway, not the BFF: sessions live in the platform app (D-34). It handles **APIs only**: the browser and the platform app's server reach Identity directly (D-43). It stays in the backend skeleton although only the Core API sits behind it at first (Notifications follows, P-12), to learn YARP and to have the entry point ready for the realtime hub and for services split out of the Core API later (L-06).
 
 ## Scope
 - In: Gateway project in the AppHost; routes to the Core API resolved through service discovery, kept in configuration, with paths passed through unchanged; JWT bearer validation at the edge (issuer, audience, signature through JWKS, lifetime) with the services validating again; per-user and per-IP rate limits with 429 responses; request telemetry; local HTTPS. Later: WebSocket/SignalR proxying, routes for further services, stricter limits on generation, limits shared across instances.
@@ -19,6 +19,7 @@ All API traffic enters the platform through one **YARP** gateway: it routes requ
   - Acceptance: the platform app's API base URL is the Gateway; requests under `/accounts/` reach the Core API, found through service discovery, with the path unchanged (the Core API owns its module prefixes, so the frontend's `/accounts/me` stays as it is); unknown paths return 404 from the Gateway; adding a service is a route and a cluster in configuration.
 - **US-2** `[skeleton]` As a developer, requests without a valid token are rejected at the edge, so that services only see authenticated traffic.
   - Acceptance: missing, expired, wrongly signed, wrong-issuer and wrong-audience tokens get 401 from the Gateway and never reach the Core API; valid requests pass with the token unchanged and the Core API validates it again (no "the Gateway checked it, trust this header" shortcut); issuer and audience come from configuration (Identity's discovery URL); Scalar's calls go through the Gateway, so trying the API also exercises the edge.
+  - Notes (D-46): set a small `ClockSkew` here and in the Core API; .NET's default of 5 minutes would keep a 5-minute token valid for 10. Scalar runs in the browser, so its calls to the Gateway are cross-origin: a development-only CORS policy or serving it through the Gateway, decided in the ticket.
 - **US-3** `[skeleton]` As a user, the app tells me to slow down instead of breaking when I send too many requests, so that the platform stays responsive for everyone.
   - Acceptance: above the limit the Gateway answers 429 with `Retry-After`; limits are per user for authenticated calls and per IP otherwise, kept in memory (one Gateway instance); the platform app shows a calm "Too many requests, try again in a moment" message; limits are configurable.
   - Notes: the algorithm (fixed window, sliding window, token bucket) is a learning choice for the ticket.
@@ -51,6 +52,7 @@ A few integration tests with tokens signed by a test key (expired, wrong audienc
 
 ## Risks and open questions
 - Access tokens are signed JWTs without encryption (D-43, P-03 US-6), so standard JWT bearer validation reads them.
+- In the cloud the Gateway is private at first (D-46); the rate limit per client IP only means something once clients outside the cluster call it.
 - Rate limits in memory are per instance; fine until the Gateway runs more than once (L-08).
 
 ## Done when

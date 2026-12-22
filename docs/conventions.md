@@ -72,6 +72,9 @@ Rules for writing code here, in short. The code is the reference for details; th
 - Sign-up and other account pages answer the same way whether or not the email exists (no account enumeration). The login page says "confirm your email first" only after `CheckPasswordAsync`: `PasswordSignInAsync` returns `IsNotAllowed` before it checks the password.
 - Email: pages send through `IEmailSender<User>` (emails with a token or code) or `IAccountNotices` (security notices), and the confirmation flow through `ConfirmationLinkSender`; only `SmtpMailer` talks SMTP (MailKit). Emails are plain text and sent during the request until the outbox (learning track) exists.
 - Links in emails are absolute and built from the page name (`LinkGenerator.GetUriByPage`, `Url.Page`), never from hard-coded paths.
+- OpenID Connect endpoints live in `Identity/OpenId/`, one `internal static class <Name>Endpoint` each, mapped from `Program.cs` and running in OpenIddict's pass-through mode; OpenIddict validates the protocol, the endpoint decides about the user. Every endpoint address is absolute under the configured issuer.
+- A claim goes into tokens only when its scope was granted, and every claim gets an explicit destination (`SelectDestinations`): one without a destination is left out of both tokens.
+- Clients and scopes exist only through the migration worker's seeding from configuration, created or overwritten on each run; development-only clients live only in `appsettings.Development.json`.
 - A page opened from an email link shows a button on GET and changes state only on POST, so link scanners can't use the link up; after use, the link is made single-use with `UpdateSecurityStampAsync`.
 
 ### Core API modules
