@@ -2,6 +2,8 @@
 
 > Part: Platform · Phase: 0, 2, 3 · Stages: skeleton, foundation, connected · Depends on: P-01, P-17 (its stylesheet) · Status: in progress
 
+> **Order (D-46):** US-2 with the rest of US-6 first; then this epic pauses for P-18, P-02, P-19 and the first slice of P-12; then US-3, US-4, US-5.
+
 ## Goal
 WibeBlock gets its own OpenID Connect provider (D-07): people sign up with email or GitHub, confirm their email, sign in, reset a forgotten password and manage how they sign in, on pages that look like the rest of the product. The platform app (P-18) signs users in through it as a confidential client; other services only validate the tokens it issues. Identity handles **authentication and account security only**; profile data lives in the Core API (D-34). The browser and the platform app's server reach it **directly**, not through the Gateway (D-43).
 
@@ -26,6 +28,7 @@ WibeBlock gets its own OpenID Connect provider (D-07): people sign up with email
   - Notes (#49): part 2 done. Mailpit through the Community Toolkit integration; plain-text emails over MailKit, sent during the request, through `IEmailSender<User>` (confirmation, reset) and an own `IAccountNotices` (the existing-address notice). The link opens a page with a button and the POST confirms (link scanners can't use it up), renews the security stamp (single-use link) and signs in; an already-confirmed account gets its own message without being signed in. A repeated sign-up of an unconfirmed account replaces its password and stamp, against account pre-hijacking (see Risks). The login page shows "confirm your email first" only after checking the password; a resend page answers the same for every email. Confirmation tokens keep the default 1-day lifetime. Lockout, rate limits and sign-out stay in US-2.
 - **US-2** `[skeleton]` As a user, I can sign in and out of the platform app through Identity, so that one account opens the product.
   - Acceptance: the platform app's sign-in (P-18 US-1; until it exists, "Authorize" in Scalar runs the same flow) shows Identity's login page and returns me signed in; discovery and JWKS documents are served under the configured issuer; the ID token carries `sub`, `email`, `email_verified`, `name`, `picture`; signing out from the platform app also ends the Identity session; a wrong password shows a generic message; repeated failures lock the account for a while; too many attempts from one client on the login page or the token endpoint get a "try again later" answer (429 on the token endpoint).
+  - Notes (#51): split, with the rest of US-6. Part 1 done: OpenIddict 7.10 with its EF Core stores in the `identity` database; Authorization Code with PKCE required for every client; minimal API authorization and token endpoints in pass-through mode, no consent page (every client is our own), so a signed-in user gets a code at once. Claims are added only for granted scopes, each with explicit destinations. Email sign-ups have no name, so `name` holds the part of the email before `@` until a real name exists (GitHub in US-4, or a sign-up field); `picture` waits for US-4. Part 2: refresh tokens with rotation and reuse detection, sign-out (end session), the platform app's client, lockout and rate limits.
 - **US-3** `[skeleton]` As a user who forgot my password, I can reset it by email, so that I can get back in.
   - Acceptance: "Forgot password" sends a reset link to Mailpit; the page says the same thing whether or not the email exists; the link expires and works once; after the reset, existing refresh tokens are revoked.
 - **US-4** `[skeleton]` As a user, I can sign in with GitHub, so that I don't need another password.
@@ -35,11 +38,12 @@ WibeBlock gets its own OpenID Connect provider (D-07): people sign up with email
 - **US-6** `[skeleton]` As a developer, tokens, keys and clients are configured deliberately, so that the system is secure and pleasant in development.
   - Acceptance: access tokens are signed JWTs readable with the JWKS (encryption off for the API audience) and carry `sub`, `email`, `name` and `picture`; access token lifetime of a few minutes, refresh tokens rotating with reuse detection, documented lifetimes; the issuer comes from configuration; signing keys persist across restarts in development; Identity serves HTTPS with the .NET dev certificate; Identity's migration worker creates its database and seeds the platform app client and the Scalar dev client from configuration; "Authorize" in the Core API's Scalar signs in through Identity and the calls carry the token.
   - Notes (#45): split. Done first: the `Identity` service over HTTPS, its `identity` database and migration worker, and ASP.NET Core Identity's user store (`IdentityUserContext<User>`: no role tables until US-8) in `Identity.Data`. The rest (tokens, keys, issuer, client seeding, Scalar) comes with US-2 and OpenIddict.
+  - Notes (#51): the issuer comes from the AppHost and every endpoint address is absolute under it; access tokens are signed JWTs without encryption, 5 minutes; persistent development certificates, any other environment stops at startup until real ones exist (P-13). The worker creates or updates the `coreapi` scope (resource `coreapi`, the audience) and, in Development only, the public `scalar` client from its configuration on every run. Scalar's "Authorize" uses an OAuth 2 scheme in the Core API's OpenAPI document; Identity allows Scalar's origin by CORS in Development. The platform app's client comes with US-2 part 2.
 - **US-7** `[foundation]` As a user, I can sign in with Google too, so that I can use the account I prefer.
   - Acceptance: same behaviour as GitHub (US-4) with Google; linking rules identical.
 - **US-8** `[connected]` As a developer, services can call each other with their own tokens and admins have a role, so that service-to-service calls and admin features are authorised.
   - Acceptance: Client Credentials clients exist for services that need them (first: when P-05 or P-07 call back into the Core API); an `admin` role appears as a claim and protects admin-only endpoints.
-  - Notes: the "admin gRPC lookup" from the old plan is dropped unless a service actually needs it.
+  - Notes: the "admin gRPC lookup" from the old plan is dropped unless a service actually needs it. The first service client is probably Notifications, for its gRPC lookup in the Core API (P-12, second slice, D-47); then the Client Credentials part is done with it, earlier than this stage.
 
 ## UX notes
 - The login pages are the first thing new users see: same tokens, type and spacing as the app (P-17), WibeBlock logo, one clear primary action per page, plain-language errors.
@@ -69,6 +73,7 @@ Integration tests with Testcontainers for the risky rules pay off: account linki
 
 ## Risks and open questions
 - **The issuer must stay stable**: tokens and clients depend on it; set it from configuration from the first story.
+- **Behind the ingress (cloud, P-13):** TLS ends at the ingress, so Identity must read forwarded headers and trust only the ingress, or it believes requests came over HTTP. Only the pages, the OIDC endpoints and discovery are public; health and admin endpoints stay internal (D-46).
 - **Certificate trust**: the platform app's Node server and Scalar must trust the dev certificate, or discovery fails with confusing errors (P-01, P-18).
 - **Styling Razor Pages with the kit** depends on P-17 keeping styles expressible as classes.
 - OpenIddict is a toolkit, not a turnkey server: more to write than Duende IdentityServer or Keycloak, which is the point for learning; keep the UI scope small.

@@ -30,6 +30,13 @@ public static class HubModule
         await strategy.ExecuteAsync(() => dbContext.Database.MigrateAsync(cancellationToken));
     }
 
+    public static OpenIddictBuilder AddOpenIddictStores(this OpenIddictBuilder builder)
+    {
+        builder.AddCore(options =>
+            options.UseEntityFrameworkCore().UseDbContext<HubDbContext>());
+        return builder;
+    }
+
     public static IdentityBuilder AddIdentityStore(this IdentityBuilder builder)
     {
         builder.AddEntityFrameworkStores<HubDbContext>();

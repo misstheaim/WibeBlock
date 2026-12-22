@@ -39,6 +39,7 @@ if (group is null or "identity" or "coreapi-platform-identity")
         .WaitFor(identityDb)
         .WaitFor(mailPit)
         .WaitForCompletion(identityMigrations);
+    identity.WithEnvironment("OpenId__Issuer", identity.GetEndpoint("https"));
     builder.AddJavaScriptApp("identity-css", "../Identity", "watch")
         .WithPnpm(install: false)
         .WithParentRelationship(identity);

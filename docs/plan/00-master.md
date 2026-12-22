@@ -1,6 +1,6 @@
 # WibeBlock — Master Plan
 
-> **Status:** v1.5, 2026-11-30 (backend skeleton planned: Aspire, Identity reached directly, the Gateway for APIs only, signed JWTs, a database and migration worker per service, Redis with sessions, Scalar, mocks kept as a frontend mode; landing page unscheduled; D-43). v1.4, 2026-11-23 (light/dark switch, mode in the profile and Storybook moved after the backend skeleton; the platform frontend's structure is the reference for generated projects; D-40, D-41). v1.3, 2026-11-16 (no mock login server: sign-in is built after Identity; landing page moved to Phase 4; D-39). v1.2, 2026-10-30 (platform skeleton planned as Phase 0: UI kit, platform app shell, BFF sign-in, profile, landing page, backend skeleton; D-33…D-35). v1.1, 2026-10-28: Studio part planned in detail. Supersedes `IDEA.md` wherever they differ. Decisions are recorded in [decisions.md](decisions.md).
+> **Status:** v1.6, 2026-12-19 (Phase 0 order: sign-in before the Gateway, the rest of Identity paused; Kafka first for events, Notifications as its own service; D-46, D-47). v1.5, 2026-11-30 (backend skeleton planned: Aspire, Identity reached directly, the Gateway for APIs only, signed JWTs, a database and migration worker per service, Redis with sessions, Scalar, mocks kept as a frontend mode; landing page unscheduled; D-43). v1.4, 2026-11-23 (light/dark switch, mode in the profile and Storybook moved after the backend skeleton; the platform frontend's structure is the reference for generated projects; D-40, D-41). v1.3, 2026-11-16 (no mock login server: sign-in is built after Identity; landing page moved to Phase 4; D-39). v1.2, 2026-10-30 (platform skeleton planned as Phase 0: UI kit, platform app shell, BFF sign-in, profile, landing page, backend skeleton; D-33…D-35). v1.1, 2026-10-28: Studio part planned in detail. Supersedes `IDEA.md` wherever they differ. Decisions are recorded in [decisions.md](decisions.md).
 > **Visual map:** https://claude.ai/artifact/CjKkK1RtSsxGyfrNjbRUUM (source: [visual/plan-map.html](visual/plan-map.html); update its DATA block and republish to the same URL when the plan changes).
 
 ## How this plan is organised
@@ -86,17 +86,17 @@ Two purposes, equally important:
               │ · Vite preview server            │             │ YARP Gateway (APIs only)                        │
               │ · AI via Vercel AI SDK (BYO key) │             │ └ Core API (modular monolith: Accounts,         │
               │ · MCP server for Claude Code     │             │     Projects, Prompt Library, Billing,          │
-              │ · codegen + Compact              │             │     Metering, Notifications; SignalR hub)       │
+              │ · codegen + Compact              │             │     Metering; SignalR hub)                      │
               └──────────────────────────────────┘             │     ├ gRPC → AI Generation (Anthropic SDK)      │
    Also local: VS Code extension, browser-only fallback        │     └ gRPC → Export (Node, codegen, zip/GitHub) │
-                                                               │ Message bus → Metering, Notifications, Design   │
-   All modes: mobile companion app (Expo)                      │   Graph (Neo4j); Kafka later → Analytics        │
+                                                               │ Kafka (events) → Notifications service,         │
+   All modes: mobile companion app (Expo)                      │   Metering, Design Graph (Neo4j), Analytics     │
    Shared packages: core (schema+codegen) · prompts · ai · ui  │ Postgres (JSONB) · Redis · Blob · Key Vault     │
                                                                └─────────────────────────────────────────────────┘
    Runs locally under .NET Aspire + Docker (+ kind/k3d for Kubernetes). Deployed later to Azure with Terraform, cheapest services first.
 ```
 
-Interactive generation is a **gRPC server-stream** (user is waiting for tokens). Everything asynchronous (metering, notifications, projections, batch regeneration) flows through a **message bus** (RabbitMQ locally, Azure Service Bus in Cloud) with the outbox pattern; **Kafka** comes later as an upgrade for event streams (D-15).
+Interactive generation is a **gRPC server-stream** (user is waiting for tokens). Events (metering, notifications, projections) flow through **Kafka** with the outbox pattern, starting with Notifications in Phase 0 (D-47); a **message bus** for work queues such as batch regeneration (RabbitMQ locally, Azure Service Bus in Cloud) comes later (L-01).
 
 ## 5. Repository layout (target)
 
@@ -115,7 +115,7 @@ packages/prompts     skills and predefined prompts (markdown + JSON manifests, v
 packages/ai          provider abstraction (Vercel AI SDK), prompt assembly, fake provider
 packages/ui          shared UI kit: semantic tokens, light/dark, components (P-17, extended by S-14)
 contracts/           language-neutral contracts for TS and .NET: json-schema/, proto/, fixtures/
-backend/             .NET only (WibeBlock.slnx): Gateway, Identity, CoreApi, AiGeneration, Aspire AppHost
+backend/             .NET only (WibeBlock.slnx): Gateway, Identity, CoreApi, Notifications, AiGeneration, Aspire AppHost
 infra/               Terraform, Kubernetes manifests / Helm, GitHub Actions (release workflows only)
 docs/plan            this plan
 ```
@@ -126,14 +126,14 @@ The repo root is the pnpm workspace with a version catalog (+ Turborepo if build
 
 | Phase | Studio track | Platform track | Epics |
 |---|---|---|---|
-| **0. Platform skeleton** | — (the Studio is a stub in the platform app) | Frontend first against MSW mocks: UI kit with light/dark tokens, platform app shell, profile and account. Then the backend skeleton (D-43): Aspire, Core API with the Accounts module, Identity with GitHub login, the Gateway for APIs; then BFF sign-in against Identity with sessions in Redis, and the real API by default with the mocks kept as a frontend mode; last the light/dark switch, the mode in the profile and Storybook (D-40). | P-17, P-08, P-19 · `[skeleton]` stories of P-01, P-03, P-02 · P-18 |
+| **0. Platform skeleton** | — (the Studio is a stub in the platform app) | Frontend first against MSW mocks: UI kit with light/dark tokens, platform app shell, profile and account. Then the backend skeleton (D-43, order in D-46): Aspire and the Core API, Identity's token server, BFF sign-in against it with sessions in Redis, the Gateway for APIs, the Accounts module and the real API by default with the mocks kept as a frontend mode; the first slice of Notifications on Kafka (D-47); then password reset, GitHub login and account security; last the light/dark switch, the mode in the profile and Storybook (D-40). | P-17, P-08, P-19 · `[skeleton]` stories of P-01, P-03, P-02 · P-18 · P-12 (first slice) |
 | **1. Studio alpha** | The smallest Studio the backend can be built against: schema + JSON Schema export, adapters, Runner storage and AI proxy, canvas with viewports and block frames, random starter layouts, Structure panel, inspector, one AI task with proposals, undo. | — | `[alpha]` stories of S-01, S-14, S-02, S-09, S-03, S-18, S-31, S-19, S-15, S-07, S-04, S-05 |
 | **2. Studio MVP ∥ Platform foundation** | The full local loop up to Compact: theme studio, knowledge base, history panel, run preview, Compact; minimal logic canvas (optional). | Projects module, real project dashboard, the rest of the foundation (Azurite, module boundaries, backend diagnostics page, Google login). | `[MVP]` stories of the alpha epics + S-32, S-21, S-06, S-13, S-25 · P-04, `[foundation]` stories of P-01, P-03, P-08 |
 | **3. Studio v1 ∥ Platform connected** | AI themes, global prompt bar, logic v1, prompt library, Developer panels, snapshots, assets, Claude Code, onboarding. | AI Generation service, realtime, Export service, the real Studio in the platform app, platform adapters, Local import/export. | S-20, S-22, S-08, S-24, S-16, S-26, S-28, S-10, S-29 · P-05, P-06, P-07, P-16, `[connected]` stories of P-02, P-03, P-08 |
-| **4. Product features** | — | Account extras (BYO keys, plan and usage, data export), plans, billing (Stripe test mode), metering, notifications. All still local. | P-09, P-10, P-11, P-12, P-14 |
-| **5. Learning track** | — | Message bus + outbox, Design Graph, observability, load tests, Postgres performance and operations, chaos, service extraction, k8s maturity, serverless jobs. | L-01 … L-06, L-08, L-13, P-15 |
+| **4. Product features** | — | Account extras (BYO keys, plan and usage, data export), plans, billing (Stripe test mode), metering, notifications for product events. All still local. | P-09, P-10, P-11, P-12, P-14 |
+| **5. Learning track** | — | Message bus for work queues, Design Graph, observability, load tests, Postgres performance and operations, chaos, service extraction, k8s maturity, serverless jobs. | L-01 … L-06, L-08, L-13, P-15 |
 | **6. Cloud deployment** | — | Terraform to Azure, cheapest first; stop/scale-to-zero by default. | P-13 |
-| **7. Later / garden** | Garden: other targets, framework porting, AI knowledge base, VS Code, browser-only, pro tools. | Mobile part, Kafka upgrade, collaboration, preview hosting, analytics store, AWS exercise. | S-17, S-27, S-23, S-11, S-12, S-30, M-01, M-02, M-03, L-07, L-09, L-10, L-11, L-12 |
+| **7. Later / garden** | Garden: other targets, framework porting, AI knowledge base, VS Code, browser-only, pro tools. | Mobile part, Kafka in depth, collaboration, preview hosting, analytics store, AWS exercise. | S-17, S-27, S-23, S-11, S-12, S-30, M-01, M-02, M-03, L-07, L-09, L-10, L-11, L-12 |
 
 The project starts with the **platform skeleton** (Phase 0, D-33): the platform app with a Studio stub, simple authentication, profile management and a basic UI, built frontend first against mocks, then the backend skeleton it talks to. Then the Studio alpha. Tracks run in parallel from Phase 2 on, sessions alternating between Studio and platform work (D-25); the rest of the platform track waits for the alpha because it needs what the alpha provides (schema export, adapter contract, AI task definitions).
 
@@ -155,7 +155,7 @@ See [decisions.md](decisions.md).
 - D-10 Terraform for IaC; OpenTelemetry from the first service.
 - D-13 No CI on pull requests; GitHub Actions only for releases and deployment.
 - D-14 Automated tests are optional, usually written by an AI agent after implementation (refined by D-16).
-- D-15 Message bus first (RabbitMQ locally, Azure Service Bus in Cloud); Kafka later as an upgrade for event streams.
+- D-15 Two kinds of messaging: event streams on Kafka, work queues on a message bus (RabbitMQ locally, Azure Service Bus in Cloud). Its order is superseded by D-47.
 - D-16 Tests stay optional; the owner writes the first tests with each toolkit (Vitest, React Testing Library, xUnit + Testcontainers, Playwright) by hand, then delegates.
 - D-17 Go as a small, optional language; first candidate is preview hosting (L-10).
 - D-18 Azure Functions for small event-driven jobs (Stripe webhook intake, export cleanup, asset thumbnails) that must run while the cluster is stopped.
@@ -184,7 +184,9 @@ See [decisions.md](decisions.md).
 - D-40 Phase 0 order: frontend (P-08 US-6, P-19 US-1, US-2, US-4), backend skeleton, sign-in, the real API by default, then the light/dark switch (P-08 US-5), the mode in the profile (P-19 US-3) and Storybook (P-17 US-5).
 - D-41 The platform frontend's conventions (component folders as in `packages/ui`, thin routes, layouts, `features/`, `lib/`) are the reference for the structure of generated projects; modular where it pays off; S-01 fixes the generated layout.
 - D-42 Platform pages stay on plain loaders (no client cache); if a cache is ever needed, it is the TanStack Query hybrid: `clientLoader` + `fetchQuery`, cache seeded during hydration, shared resource routes, `useQuery` subscriptions for components that must stay in sync.
-- D-43 Backend skeleton: P-01 → P-03 → P-02 → P-19 US-5 → P-18 → P-19 US-6; C# AppHost, HTTPS with the dev certificate; Identity reached directly (not through the Gateway), signed JWTs with profile claims; database and migration worker per service; the Gateway for APIs only; Redis with P-18 sessions; Scalar with sign-in through Identity; mocks kept as a frontend mode with real sign-in; landing page unscheduled.
+- D-43 Backend skeleton (order changed by D-46): C# AppHost, HTTPS with the dev certificate; Identity reached directly (not through the Gateway), signed JWTs with profile claims; database and migration worker per service; the Gateway for APIs only; Redis with P-18 sessions; Scalar with sign-in through Identity; mocks kept as a frontend mode with real sign-in; landing page unscheduled.
+- D-46 Phase 0 order: P-03 US-2/US-6 → P-18 US-1…US-5 → P-02 → P-19 US-5, US-6 → P-12 first slice → P-03 US-3…US-5, P-18 US-6 → the D-40 stories. Identity stays outside the Gateway for web and mobile; in the cloud only the platform app and Identity are public at first.
+- D-47 Kafka first for events (outbox, idempotent consumers); RabbitMQ / Service Bus later for work queues; Notifications is its own service and reads recipient data from the Core API over gRPC.
 
 ## 8. Open questions
 

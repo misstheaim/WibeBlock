@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Identity.Data;
+using Identity.MigrationWorker.OpenId;
 
 namespace Identity.MigrationWorker;
 
@@ -15,10 +16,14 @@ internal sealed class MigrationRunner(IServiceProvider services, IHostApplicatio
         {
             await services.MigrateHubDatabaseAsync(stoppingToken);
             logger.LogInformation("Migration succeeded");
+            await using var scope = services.CreateAsyncScope();
+            var seeder = scope.ServiceProvider.GetRequiredService<OpenIdSeeder>();
+            await seeder.SeedAsync(stoppingToken);
+            logger.LogInformation("OpenID scope and clients seeded");
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Migration failed");
+            logger.LogError(ex, "Migration or seeding failed");
             activity?.AddException(ex);
             activity?.SetStatus(ActivityStatusCode.Error);
             Environment.ExitCode = 1;

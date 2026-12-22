@@ -1,5 +1,6 @@
 using Identity.Data;
 using Identity.Email;
+using Identity.OpenId;
 using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.AddHubModule();
 builder.AddEmail();
+builder.AddOpenIdServer();
 builder.Services.AddIdentityCore<User>(options =>
     {
         options.Password.RequiredLength = 15;
@@ -24,10 +26,15 @@ builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
+if (app.Environment.IsDevelopment())
+    app.UseCors();
+
 app.MapDefaultEndpoints();
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapRazorPages();
+app.MapAuthorizeEndpoint();
+app.MapTokenEndpoint();
 
 app.Run();

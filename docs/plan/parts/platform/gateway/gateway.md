@@ -13,6 +13,8 @@ Single entry point for API traffic from the platform app's server (and its `/api
 - Routes in configuration; paths pass through unchanged, so each Core API module owns its prefix (`/accounts`, later `/projects`…).
 - Rate limiting with the ASP.NET rate limiter: per user and per IP in memory first, Redis-backed and stricter on generation endpoints later.
 - **Not the BFF** (D-34): sessions and cookies live in the platform app; the Gateway only sees bearer tokens. No CORS, because browsers never call it directly.
+- **Private in the cloud at first** (D-46): no ingress rule, only the platform app's server calls it. It gets a public address when a client outside the cluster needs it (the mobile app, Stripe webhooks before P-15). Identity stays outside it in every case.
+- Services behind it: the Core API first, then Notifications (P-12, D-47).
 - Local TLS via dev certs.
 
 ## Epics

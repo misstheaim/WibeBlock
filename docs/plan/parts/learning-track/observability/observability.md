@@ -4,7 +4,7 @@
 
 ## Purpose
 
-See what the platform does end to end, measure what it can handle, and make it survive failures: OpenTelemetry tracing across HTTP/gRPC/SignalR/message bus, load tests with the fake AI provider, and chaos experiments.
+See what the platform does end to end, measure what it can handle, and make it survive failures: OpenTelemetry tracing across HTTP/gRPC/SignalR/Kafka/message bus, load tests with the fake AI provider, and chaos experiments.
 
 ## Design notes
 
@@ -17,6 +17,6 @@ See what the platform does end to end, measure what it can handle, and make it s
 
 | ID | Epic | Summary | Depends on | Phase |
 |---|---|---|---|---|
-| [L-03](epics/L-03-observability.md) | **Observability** | Trace propagation across all transports, span conventions, Grafana stack, dashboards, SLOs and alerts, log correlation. | P-01, L-01 | 5 |
+| [L-03](epics/L-03-observability.md) | **Observability** | Trace propagation across all transports, span conventions, Grafana stack, dashboards, SLOs and alerts, log correlation. | P-01, P-12 | 5 |
 | [L-04](epics/L-04-load-and-performance-testing.md) | **Load & performance testing** | k6 + NBomber scenarios, fake provider profiles, result dashboards, capacity report, scripted local regression runs. | P-05, L-03 | 5 |
 | [L-05](epics/L-05-resilience-and-chaos.md) | **Resilience & chaos** | Polly policies, bulkheads, Chaos Mesh experiments, game days, fixes for findings. | L-03, L-08 | 5 |

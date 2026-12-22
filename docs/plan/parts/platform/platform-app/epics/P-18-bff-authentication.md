@@ -1,9 +1,9 @@
 # P-18 — BFF authentication
 
-> Part: Platform · Phase: 0 · Stages: skeleton · Depends on: P-08, P-03, P-01, P-02 · Status: ready
+> Part: Platform · Phase: 0 · Stages: skeleton · Depends on: P-08, P-01, P-03 US-2 and US-6 (P-03 US-4 for US-6) · Status: ready
 
 ## Goal
-Users sign in and out of the platform app with OpenID Connect, and the browser never sees a token. The platform app's Node server is the **backend-for-frontend** (D-26, D-34): it runs the Authorization Code flow with PKCE as a confidential client, keeps tokens in a server-side session, gives the browser only an httpOnly cookie, refreshes tokens quietly and attaches them to API calls. It is built after the backend skeleton, directly against the Identity service (P-03), which it reaches at Identity's issuer URL without going through the Gateway (D-43); there is no mock login server (D-39). It also brings **Redis** into the AppHost, as the session store (D-43).
+Users sign in and out of the platform app with OpenID Connect, and the browser never sees a token. The platform app's Node server is the **backend-for-frontend** (D-26, D-34): it runs the Authorization Code flow with PKCE as a confidential client, keeps tokens in a server-side session, gives the browser only an httpOnly cookie, refreshes tokens quietly and attaches them to API calls. It is built right after Identity's token server and before the Gateway (D-46), with the API still mocked, directly against the Identity service (P-03), which it reaches at Identity's issuer URL without going through the Gateway (D-43); there is no mock login server (D-39). It also brings **Redis** into the AppHost, as the session store (D-43).
 
 ## Scope
 - In: OIDC client in the platform app server with `openid-client` (discovery, authorization request with state, nonce and PKCE, code exchange, ID token validation); Redis in the AppHost and a Redis session store from the first story; the session cookie; trust of the .NET dev certificate in the platform app's server; sign-in, sign-out (including at the login server), protected routes with return to the requested page; token refresh; session-expired flow; `/api/*` forwarding route for browser calls; CSRF protection.
@@ -18,7 +18,8 @@ Users sign in and out of the platform app with OpenID Connect, and the browser n
 
 ## User stories
 - **US-1** `[skeleton]` As a user, I can sign in and land on the page I originally asked for, so that signing in never loses my place.
-  - Acceptance: the app is configured through Identity's discovery URL (issuer, client id and secret, scopes, redirect URLs in environment settings; no secret committed); "Sign in" (or opening a protected page) redirects to Identity's login page; after signing in I'm back on the original page; the user menu shows my name and avatar from the ID token; the AppHost starts Redis and passes its connection to the platform app, the session lives there, and restarting the platform app keeps me signed in; browser devtools show no tokens in storage, JavaScript-readable cookies or responses, only the session cookie; a callback with a wrong `state` or a return URL to another site is rejected with a friendly error.
+  - Acceptance: the app is configured through Identity's discovery URL (issuer, client id and secret, scopes, redirect URLs in environment settings; no secret committed); "Sign in" (or opening a protected page) redirects to Identity's login page; after signing in I'm back on the original page; the user menu shows my name and avatar from the ID token; the AppHost starts Redis and passes its connection to the platform app, the session lives there, and restarting the platform app keeps me signed in; browser devtools show no tokens in storage, JavaScript-readable cookies or responses, only the session cookie; a callback with a wrong `state` or a return URL to another site is rejected with a friendly error; so is a code that Identity refuses (expired or already used), with a button that starts the sign-in again.
+  - Notes (D-46): the AppHost runs the platform app with the mocks off since P-01; turn them on for this epic, so the API is mocked while sign-in is real. P-19 US-6 turns this into the frontend mode.
 - **US-2** `[skeleton]` As a user, I can sign out, so that nobody else can use my session on this device.
   - Acceptance: "Sign out" removes the server session and the cookie and ends the session at the login server (RP-initiated logout), then lands on the public page; opening a protected page afterwards asks me to sign in again; the browser's back button does not show protected content from the cache.
 - **US-3** `[skeleton]` As a user, I only see signed-in pages when I am signed in, and the right page when I'm not, so that access works as expected.
@@ -30,7 +31,7 @@ Users sign in and out of the platform app with OpenID Connect, and the browser n
   - Notes: the skeleton has few browser-side calls; the theme switch (P-19 US-3) can be the first. WebSocket forwarding for SignalR comes with P-06.
 - **US-6** `[skeleton]` As a user, I can sign in to the platform app with GitHub, so that I don't need a WibeBlock password.
   - Acceptance: "Continue with GitHub" on Identity's page (P-03 US-4) returns me signed in to the platform app on the page I asked for; the user menu shows my GitHub avatar; linking to an existing email account follows Identity's rules and comes back to the app.
-  - Notes: Redis sessions moved to US-1 (D-43).
+  - Notes: Redis sessions moved to US-1 (D-43). Waits for P-03 US-4, so it is done after the first slice of Notifications (D-46).
 
 ## UX notes
 - Signed-out visitors see the public layout (P-08) with a single clear "Sign in" action; the actual form is Identity's Razor page, styled like the app.
