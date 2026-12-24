@@ -15,7 +15,7 @@ A self-hosted OpenID Connect provider (D-07): sign-up, login, external logins, a
 - **Reached directly** by the browser and the platform app's server at one issuer URL set in configuration; not behind the Gateway (D-43, D-46), also for the mobile app later. Brute-force protection (lockout, rate limits on login and token) lives here. In the cloud, the cluster's ingress is the public entry point: Identity reads forwarded headers from the ingress only, and health or admin endpoints are not exposed.
 - Its own `identity` database and its own migration worker, which also seeds the OpenIddict clients (the platform app, and a development-only client for the Scalar explorer) (D-43).
 - Email through Mailpit locally. Confirmation and reset emails are sent by Identity itself, never through Kafka: their links are secrets (D-47).
-- **Paused after the token server** (D-46): password reset, GitHub login and account security (P-03 US-3…US-5) come after the first slice of Notifications.
+- **Paused after the token server** (D-46): password reset, GitHub login and account security (P-03 US-3…US-5) come after the first slice of Notifications, and so do lockout and rate limits (#61, then per-email lockout #62; D-48), which must be done before Identity is public.
 - The admin gRPC lookup from the first plan is dropped until a service needs it.
 - There is no mock login server: the platform app's sign-in (P-18) is built after Identity, directly against it (D-39).
 - Learning focus: OIDC flows, token lifetimes, refresh rotation, key handling, PKCE, account linking, security headers.

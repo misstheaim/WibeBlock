@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Identity.Data;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -20,7 +21,7 @@ internal static class TokenEndpoint
     {
         var result = await context.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         var principal = result.Principal
-            ?? throw new InvalidOperationException("The authorization code has no user");
+            ?? throw new InvalidOperationException("The token request has no user");
 
         var userId = principal.GetClaim(Claims.Subject);
 
@@ -28,7 +29,10 @@ internal static class TokenEndpoint
         if (user is null || !await signInManager.CanSignInAsync(user))
             return Refuse("The user can no longer sign in.");
 
-        return TypedResults.SignIn(principal, authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+        var identity = new ClaimsIdentity(principal.Claims, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+        UserClaims.Apply(identity, user);
+
+        return TypedResults.SignIn(new ClaimsPrincipal(identity), authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
 
     private static ForbidHttpResult Refuse(string message)

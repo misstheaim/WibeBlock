@@ -1,0 +1,12 @@
+﻿@page
+@model SignOutModel
+@{
+    ViewData["Title"] = "Sign out of WibeBlock?";
+}
+<h1 class="card-title">@ViewData["Title"]</h1>
+<p class="card-text">You'll need your password the next time you sign in.</p>
+<form method="post" class="form">
+    <input asp-for="ReturnUrl" type="hidden" />
+    <button type="submit" class="button">Sign out</button>
+</form>
+<p class="card-text"><a class="link" asp-page="/Index">Stay signed in</a></p>

@@ -22,14 +22,20 @@ internal static class OpenIdServerExtensions
                 options.SetAuthorizationEndpointUris(new Uri(baseUri, "connect/authorize"));
                 options.SetTokenEndpointUris(new Uri(baseUri, "connect/token"));
                 options.SetJsonWebKeySetEndpointUris(new Uri(baseUri, ".well-known/jwks"));
+                options.SetEndSessionEndpointUris(new Uri(baseUri, "connect/endsession"));
+                options.SetRevocationEndpointUris(new Uri(baseUri, "connect/revoke"));
 
                 options.AllowAuthorizationCodeFlow().RequireProofKeyForCodeExchange();
-                options.RegisterScopes(OpenIddictConstants.Scopes.Email, OpenIddictConstants.Scopes.Profile);
+                options.AllowRefreshTokenFlow();
+                options.RegisterScopes(OpenIddictConstants.Scopes.Email, OpenIddictConstants.Scopes.Profile, OpenIddictConstants.Scopes.OfflineAccess);
                 options.SetAccessTokenLifetime(TimeSpan.FromMinutes(5));
+                options.SetRefreshTokenLifetime(TimeSpan.FromDays(14));
+                options.SetRefreshTokenReuseLeeway(TimeSpan.FromSeconds(30));
                 options.DisableAccessTokenEncryption();
                 options.UseAspNetCore()
                     .EnableAuthorizationEndpointPassthrough()
-                    .EnableTokenEndpointPassthrough();
+                    .EnableTokenEndpointPassthrough()
+                    .EnableEndSessionEndpointPassthrough();
 
                 if (builder.Environment.IsDevelopment())
                     options.AddDevelopmentEncryptionCertificate().AddDevelopmentSigningCertificate();
