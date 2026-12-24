@@ -37,7 +37,7 @@ The first milestone of the whole project (D-33): the platform app with a Studio 
 | 8 | P-19 US-5 | Accounts module live, tried in Scalar through the Gateway |
 | 9 | P-19 US-6 | The real API by default, the mocks kept as a frontend mode with real sign-in: the skeleton runs end to end |
 | 10 | [P-12](notifications/notifications.md) Notifications, first slice (D-47) | Kafka in the AppHost; the Accounts module publishes `account.created` through an outbox; the Notifications service stores a welcome notification; a bell in the platform app |
-| 11 | P-03 US-3, US-4, US-5 and P-18 US-6 | The paused Identity stories (D-46): password reset, GitHub login, account security |
+| 11 | P-03 US-3, US-4, US-5, the rest of US-2, and P-18 US-6 | The paused Identity stories (D-46, D-48): password reset, GitHub login, account security, lockout and rate limits |
 | 12 | P-08 US-5, P-19 US-3, P-17 US-5 | Light/dark switch without a flash, the mode saved to the profile, Storybook for the kit (moved after the backend, D-40) |
 
 Steps 4 to 11 are the **backend skeleton** (D-43, order in D-46). It is done when `aspire run` starts everything and a user signs up, signs in through the platform app (email or GitHub) and uses the profile and account pages on the real backend, visible as one trace in the Aspire dashboard, and a new user finds a welcome notification that arrived through Kafka.

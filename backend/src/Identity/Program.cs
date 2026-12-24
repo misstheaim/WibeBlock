@@ -36,5 +36,6 @@ app.UseAuthorization();
 app.MapRazorPages();
 app.MapAuthorizeEndpoint();
 app.MapTokenEndpoint();
+app.MapEndSessionEndpoint();
 
 app.Run();

@@ -31,33 +31,8 @@ internal static class AuthorizeEndpoint
         identity.SetScopes(request.GetScopes());
         identity.SetResources(await scopeManager.ListResourcesAsync(identity.GetScopes(), cancellationToken).ToListAsync(cancellationToken));
 
-        if (identity.HasScope(Scopes.Email))
-        {
-            identity.SetClaim(Claims.Email, user.Email);
-            identity.SetClaim(Claims.EmailVerified, user.EmailConfirmed);
-        }
-        if (identity.HasScope(Scopes.Profile))
-        {
-            identity.SetClaim(Claims.Name, GetName(user));
-        }
-
-        identity.SetDestinations(SelectDestinations);
+        UserClaims.Apply(identity, user);
 
         return TypedResults.SignIn(new ClaimsPrincipal(identity), authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
-    }
-
-    private static IEnumerable<string> SelectDestinations(Claim claim)
-    {
-        return claim.Type switch
-        {
-            Claims.Email or Claims.Name => [Destinations.AccessToken, Destinations.IdentityToken],
-            Claims.EmailVerified => [Destinations.IdentityToken],
-            _ => []
-        };
-    }
-
-    private static string? GetName(User user)
-    {
-        return user.Email?.Split("@")[0];
     }
 }
